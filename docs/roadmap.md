@@ -19,3 +19,11 @@ existing behavior belong in this milestone.
 Include client and operating system versions and synthetic reproduction steps.
 Exclude tokens, conversations and databases. Security concerns belong in the
 [private reporting process](../SECURITY.md). Future work depends on observed needs.
+
+## After the preview
+
+Validate the desktop client and native ARM64 paths above. Improve the
+PowerShell quickstart and disk planning guidance where they affect adoption.
+Track work in the
+[release milestones](https://github.com/rogchris/big-brain/milestones).
+Schedule further changes when concrete reports establish a need.

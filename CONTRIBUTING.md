@@ -36,3 +36,27 @@ Use a current patched SQLite with FTS5, preferably 3.54.1 or later.
 After the unit suite, run `sh examples/restore-check.sh` on a disposable
 Docker host with a free port. It creates two isolated projects and cleans
 them up on exit. Never use production credentials or volumes for development.
+
+## Questions, reports and proposals
+
+Use [Discussions](https://github.com/rogchris/big-brain/discussions) Q&A for
+setup questions, Ideas for a concrete use case, General for project feedback,
+and Show and tell for a workflow you have tried. Search first and include
+versions and synthetic examples. Use the issue forms for reproducible bugs
+and scoped improvements. Follow [SECURITY.md](SECURITY.md) for private reports.
+
+## Maintainer workflow
+
+1. Confirm the problem and search for duplicates. Ask for a minimal synthetic
+   reproduction when needed. Apply an issue type and the relevant component.
+   Use priority: release only for a named release gate. Use good first issue
+   when a newcomer can verify the change, and help wanted for targeted requests.
+2. Keep untriaged work in Backlog. Move scoped work to Ready, claimed work
+   to In Progress and a reviewable change to In Review. Close verified work
+   as Done. Use a milestone only when the work belongs to its stated scope.
+3. Link the issue from the pull request. Review scope, user-visible behavior
+   and test evidence. Squash focused changes once CI is green and substantive
+   feedback is resolved. Review Dependabot updates separately.
+4. Decide release scope in the milestone. Check the exact release commit,
+   release notes and artifacts using the [release procedure](docs/releases.md).
+   Record unresolved gates before scheduling publication.
