@@ -14,11 +14,11 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from jwt.algorithms import RSAAlgorithm
 
-from big_brain.config import Settings
-from big_brain.modules.knowledge.module import KNOWLEDGE_SCOPES, make_knowledge_module
-from big_brain.security.files import read_private
-from big_brain.security.runtime import request_origin
-from big_brain.transports.http import make_http_app
+from lukowski_project_memory.config import Settings
+from lukowski_project_memory.modules.knowledge.module import KNOWLEDGE_SCOPES, make_knowledge_module
+from lukowski_project_memory.security.files import read_private
+from lukowski_project_memory.security.runtime import request_origin
+from lukowski_project_memory.transports.http import make_http_app
 
 TEMP = Path("/tmp/brain")
 DATA = Path("/data")
@@ -46,9 +46,11 @@ def issue_token(origin: str, reader: bool) -> str:
 
 
 def main() -> None:
-    raw = os.environ.get("BRAIN_PORT", "8765")
+    raw = os.environ.get("LUKOWSKI_PROJECT_MEMORY_PORT", "8765")
     if not raw.isascii() or not raw.isdecimal() or len(raw) > 5 or not 1024 <= int(raw) <= 65535:
-        raise SystemExit("Set BRAIN_PORT to a numeric port between 1024 and 65535.")
+        raise SystemExit(
+            "Set LUKOWSKI_PROJECT_MEMORY_PORT to a numeric port between 1024 and 65535."
+        )
     port = int(raw)
     origin = f"http://127.0.0.1:{port}"
     if sys.argv[1:] == ["check"]:

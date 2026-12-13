@@ -12,9 +12,9 @@ existing behavior belong in this milestone.
 
 ## Feedback wanted
 
-- [Desktop clients](https://github.com/rogchris/big-brain/issues/5) — Can a new user retrieve context and renew a reader token safely?
-- [Native ARM64](https://github.com/rogchris/big-brain/issues/6) — Does the same handoff work on physical hardware?
-- [Discussions](https://github.com/rogchris/big-brain/discussions) — Which step in installation or recovery was unclear?
+- [Desktop clients](https://github.com/rogchris/lukowski-project-memory/issues/5) — Can a new user retrieve context and renew a reader token safely?
+- [Native ARM64](https://github.com/rogchris/lukowski-project-memory/issues/6) — Does the same handoff work on physical hardware?
+- [Discussions](https://github.com/rogchris/lukowski-project-memory/discussions) — Which step in installation or recovery was unclear?
 
 Include client and operating system versions and synthetic reproduction steps.
 Exclude tokens, conversations and databases. Security concerns belong in the
@@ -25,5 +25,5 @@ Exclude tokens, conversations and databases. Security concerns belong in the
 Validate the desktop client and native ARM64 paths above. Improve the
 PowerShell quickstart and disk planning guidance where they affect adoption.
 Track work in the
-[release milestones](https://github.com/rogchris/big-brain/milestones).
+[release milestones](https://github.com/rogchris/lukowski-project-memory/milestones).
 Schedule further changes when concrete reports establish a need.

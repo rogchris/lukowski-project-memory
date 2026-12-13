@@ -7,4 +7,5 @@
 **/__pycache__/
 **/*.pyc
 !LICENSE
+!NOTICE
 !THIRD_PARTY_NOTICES.md

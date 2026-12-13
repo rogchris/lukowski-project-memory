@@ -1,35 +1,33 @@
-<img src="docs/assets/logo.svg" width="82" alt="BIG BRAIN logo">
+<img src="docs/assets/logo.svg" width="82" alt="Lukowski Project Memory logo">
 
-# BIG BRAIN
+# Lukowski Project Memory
 
-**Shared project memory for AI agents.**
+**Persistent context. Controlled access.**
 
-Your agents change. Your project knowledge stays.
-
-[![CI](https://github.com/rogchris/big-brain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rogchris/big-brain/actions/workflows/ci.yml)
+[![CI](https://github.com/rogchris/lukowski-project-memory/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rogchris/lukowski-project-memory/actions/workflows/ci.yml)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-354875)](pyproject.toml)
 
-BIG BRAIN is a self-hosted MCP server for developers who switch between agents.
+Lukowski Project Memory is a product by Lukowski. It is a self-hosted MCP server for developers who switch between agents.
 A planner records why exports use UTC. Tomorrow a reviewer can check that decision
 without receiving the original chat or permission to write. SQLite stores the notes
 and searches them locally. No embedding service, model account or separate database is required.
 
-**Private preview build · 0.1.0.** [License pending](LICENSE). No release or container has been published.
+**Preview candidate · 0.1.0.** Licensed under [Apache 2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Try a handoff
 
 Use Docker with Linux containers and Compose v2 or later with
 `--wait` support. The first build downloads dependencies. Port 8765 must be free.
 
-Install from this repository. The PyPI project named `big-brain` is unrelated.
+Install from a checkout. The preview uses a source build.
 
 ```sh
-git clone https://github.com/rogchris/big-brain.git
-cd big-brain
+git clone https://github.com/rogchris/lukowski-project-memory.git
+cd lukowski-project-memory
 docker compose up --build --wait
-docker compose exec -T brain python -m big_brain.demo plan
+docker compose exec -T brain python -m lukowski_project_memory.demo plan
 docker compose up --force-recreate --wait
-docker compose exec -T brain python -m big_brain.demo review
+docker compose exec -T brain python -m lukowski_project_memory.demo review
 ```
 
 Actual output from the two Python MCP clients
@@ -50,7 +48,7 @@ Use [two local model agents](docs/clients.md) to try a second example with infer
 Use Streamable HTTP at `http://127.0.0.1:8765/mcp`. For a read-only token run
 
 ```sh
-docker compose exec -T brain python -m big_brain.local token reader
+docker compose exec -T brain python -m lukowski_project_memory.local token reader
 ```
 
 Use the result privately as `Authorization: Bearer <token>`. Omit `reader` for
@@ -97,3 +95,7 @@ An [offline review example](docs/review.md) flags exact duplicates without modif
 - [Security policy](SECURITY.md) · [Runtime review](docs/security-review.md) · [Dependencies](docs/dependencies.md)
 - [Contributing](CONTRIBUTING.md) · [Roadmap](docs/roadmap.md) · [Release procedure](docs/releases.md)
 - [Product comparisons](docs/competitive-analysis.md) · [Preview notes](docs/release-notes.md)
+
+## Maintainer
+
+Lukowski Project Memory was created and is maintained by [Chris (rogchris)](https://github.com/rogchris). It is a product by Lukowski.

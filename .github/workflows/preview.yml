@@ -15,11 +15,11 @@ jobs:
         run: |
           set -euo pipefail
           test -s docs/release-notes.md
-          docker build --pull --no-cache -t "big-brain:$GITHUB_SHA" .
-          docker save "big-brain:$GITHUB_SHA" -o "$RUNNER_TEMP/preview.tar"
+          docker build --pull --no-cache -t "lukowski-project-memory:$GITHUB_SHA" .
+          docker save "lukowski-project-memory:$GITHUB_SHA" -o "$RUNNER_TEMP/preview.tar"
           docker run --rm -v "$RUNNER_TEMP/preview.tar:/preview.tar:ro" \
             aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             image --input /preview.tar --scanners vuln,secret --exit-code 1
           git archive --format=tar.gz -o "$RUNNER_TEMP/source.tar.gz" HEAD
           sha256sum "$RUNNER_TEMP/source.tar.gz" >> "$GITHUB_STEP_SUMMARY"
-          docker image inspect "big-brain:$GITHUB_SHA" --format '{{.Id}}' >> "$GITHUB_STEP_SUMMARY"
+          docker image inspect "lukowski-project-memory:$GITHUB_SHA" --format '{{.Id}}' >> "$GITHUB_STEP_SUMMARY"

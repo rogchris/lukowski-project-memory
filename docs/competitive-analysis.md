@@ -18,7 +18,7 @@ Issue 7636 asks to skip embedding unchanged updates. The 2.2.1 release also
 addresses cases where rejected writes were reported as successes.
 
 **Implication.** Keep explicit receipts and verify retries against durable
-storage. BIG BRAIN needs no embedding call for a write or lookup. Its word
+storage. Lukowski Project Memory needs no embedding call for a write or lookup. Its word
 search will miss a paraphrase that shares no terms.
 
 ## Graphiti
@@ -33,7 +33,7 @@ for a single group. [Issue 1977](https://github.com/getzep/graphiti/issues/1977)
 requests project-aware routing and bounded queues.
 
 **Implication.** Keep the requested project visible, require a matching
-server-side grant and test concurrent retries. BIG BRAIN can link replacement
+server-side grant and test concurrent retries. Lukowski Project Memory can link replacement
 decisions without operating a graph service. Use a temporal graph when the
 question spans relationships and historical entities.
 

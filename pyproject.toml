@@ -3,11 +3,14 @@ requires = ["uv_build==0.13.12"]
 build-backend = "uv_build"
 
 [project]
-name = "big-brain"
+name = "lukowski-project-memory"
 version = "0.1.0"
-description = "Project memory for MCP clients"
+description = "Persistent context. Controlled access."
+authors = [{ name = "Chris (rogchris)" }]
+maintainers = [{ name = "Chris (rogchris)" }]
 readme = "README.md"
-license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.12.16,<3.13"
 dependencies = [
     "jsonschema==4.26.0",
@@ -19,8 +22,12 @@ dependencies = [
     "uvicorn==0.55.0",
 ]
 
+[project.urls]
+Source = "https://github.com/rogchris/lukowski-project-memory"
+Issues = "https://github.com/rogchris/lukowski-project-memory/issues"
+
 [project.scripts]
-big-brain = "big_brain.__main__:main"
+lukowski-project-memory = "lukowski_project_memory__main__:main"
 
 [dependency-groups]
 dev = ["httpx2==2.17.0", "pytest==9.2.0", "ruff==0.17.6"]

@@ -7,13 +7,13 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from big_brain.config import ConfigurationError, load_settings
-from big_brain.logging import Event, configure_logging
-from big_brain.modules.knowledge.module import KNOWLEDGE_SCOPES, make_knowledge_module
-from big_brain.modules.mail.module import MAIL_SCOPES, make_mail_module
-from big_brain.modules.synthetic import SYNTHETIC_MODULE
-from big_brain.security.runtime import request_actor, request_objects, request_origin
-from big_brain.transports.http import serve_http
+from lukowski_project_memory.config import ConfigurationError, load_settings
+from lukowski_project_memory.logging import Event, configure_logging
+from lukowski_project_memory.modules.knowledge.module import KNOWLEDGE_SCOPES, make_knowledge_module
+from lukowski_project_memory.modules.mail.module import MAIL_SCOPES, make_mail_module
+from lukowski_project_memory.modules.synthetic import SYNTHETIC_MODULE
+from lukowski_project_memory.security.runtime import request_actor, request_objects, request_origin
+from lukowski_project_memory.transports.http import serve_http
 
 _logger = logging.getLogger(__name__)
 _MODULES = (SYNTHETIC_MODULE,)

@@ -6,7 +6,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import replace
 from datetime import date
 
-from big_brain.core.tools import Outcome, ToolFailure
+from lukowski_project_memory.core.tools import Outcome, ToolFailure
 
 from . import content, models
 from .cursors import Cursors, InvalidCursor

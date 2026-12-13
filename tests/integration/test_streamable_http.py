@@ -11,11 +11,11 @@ from mcp.client.streamable_http import streamable_http_client
 from mcp.shared.exceptions import MCPError
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from big_brain.config import Settings
-from big_brain.core.modules import Core, Module
-from big_brain.core.tools import Outcome, Tool
-from big_brain.modules.synthetic import SYNTHETIC_MODULE, AddInput, AddOutput
-from big_brain.transports.http import _transport_app
+from lukowski_project_memory.config import Settings
+from lukowski_project_memory.core.modules import Core, Module
+from lukowski_project_memory.core.tools import Outcome, Tool
+from lukowski_project_memory.modules.synthetic import SYNTHETIC_MODULE, AddInput, AddOutput
+from lukowski_project_memory.transports.http import _transport_app
 
 BASE_URL = "http://127.0.0.1:8765"
 ARGUMENTS = {"left": 7, "right": 3}
@@ -64,7 +64,7 @@ def test_negotiate_list_call_and_reject_invalid_arguments(revision: str) -> None
             if revision == "2026-07-28":
                 assert revision in (await mcp.discover()).supported_versions
             else:
-                assert (await mcp.initialize()).server_info.name == "big-brain"
+                assert (await mcp.initialize()).server_info.name == "lukowski-project-memory"
             assert mcp.protocol_version == revision
             listed = (await mcp.list_tools()).tools
             assert [tool.name for tool in listed] == ["synthetic_add"]

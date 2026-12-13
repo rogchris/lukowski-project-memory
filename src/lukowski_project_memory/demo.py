@@ -8,7 +8,7 @@ import httpx2
 from mcp.client import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
-from big_brain.local import issue_token
+from lukowski_project_memory.local import issue_token
 
 DECISION = "Use UTC for exported timestamps so reports agree across time zones."
 NOTE = dict(
@@ -55,5 +55,5 @@ if __name__ == "__main__":
     if sys.argv[1:] not in (["plan"], ["review"]):
         raise SystemExit("Choose plan or review.")
     reader = sys.argv[1] == "review"
-    origin = "http://127.0.0.1:" + os.environ.get("BRAIN_PORT", "8765")
+    origin = "http://127.0.0.1:" + os.environ.get("LUKOWSKI_PROJECT_MEMORY_PORT", "8765")
     asyncio.run(handoff(origin + "/mcp", issue_token(origin, reader), reader))

@@ -27,12 +27,12 @@ from mcp.shared.auth import (
 )
 from test_streamable_http import lifespan
 
-from big_brain.config import ConfigurationError, Settings
-from big_brain.core.modules import Module
-from big_brain.core.tools import Tool
-from big_brain.modules.synthetic import SYNTHETIC_MODULE, AddInput, AddOutput, add
-from big_brain.security.runtime import Security
-from big_brain.transports.http import make_http_app
+from lukowski_project_memory.config import ConfigurationError, Settings
+from lukowski_project_memory.core.modules import Module
+from lukowski_project_memory.core.tools import Tool
+from lukowski_project_memory.modules.synthetic import SYNTHETIC_MODULE, AddInput, AddOutput, add
+from lukowski_project_memory.security.runtime import Security
+from lukowski_project_memory.transports.http import make_http_app
 
 ORIGIN = "http://127.0.0.1:8765"
 RESOURCE = f"{ORIGIN}/mcp"

@@ -10,7 +10,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 
 async def run() -> None:
-    port = int(os.environ.get("BRAIN_PORT", "8765"))
+    port = int(os.environ.get("LUKOWSKI_PROJECT_MEMORY_PORT", "8765"))
     url = f"http://127.0.0.1:{port}/mcp"
     token = sys.stdin.readline().strip()
     if not token:

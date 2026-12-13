@@ -31,7 +31,7 @@ async def choose(prompt: str, choices: list[str]) -> str:
 
 
 async def run(role: str):
-    port = int(os.environ.get("BRAIN_PORT", "8765"))
+    port = int(os.environ.get("LUKOWSKI_PROJECT_MEMORY_PORT", "8765"))
     token = sys.stdin.readline().strip()
     if not token:
         raise SystemExit("Supply a fresh local token through stdin.")
