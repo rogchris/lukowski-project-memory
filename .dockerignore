@@ -1,0 +1,8 @@
+*
+!src/
+!src/**/*.py
+!uv.lock
+!pyproject.toml
+!README.md
+**/__pycache__/
+**/*.pyc

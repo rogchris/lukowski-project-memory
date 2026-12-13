@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source and history
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up locked uv version
+        uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: "0.13.12"
+          enable-cache: false
+
+      - name: Scan Git history for secrets
+        shell: bash
+        run: |
+          scan_dir="$(mktemp -d)"
+          cd "$scan_dir"
+          curl --fail --silent --show-error --location \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output gitleaks.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" |
+            sha256sum --check
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks git --log-opts=--all --redact=100 --no-banner "$GITHUB_WORKSPACE"
+
+      - name: Install locked development dependencies
+        run: uv sync --locked --group audit
+
+      - name: Lint, format and test
+        run: |
+          uv run --locked --no-sync ruff check .
+          uv run --locked --no-sync ruff format --check .
+          uv run --locked --no-sync pytest
+
+      - name: Audit locked runtime and development dependencies
+        run: |
+          lock_requirements="$(mktemp)"
+          uv export --locked --group audit --no-emit-project --format requirements-txt \
+            --output-file "$lock_requirements" --quiet
+          uv run --locked --no-sync pip-audit --strict --require-hashes --disable-pip \
+            -r "$lock_requirements"
+
+      - name: Audit the pinned build toolchain
+        run: |
+          build_requirements="$(mktemp)"
+          printf '%s\n' 'uv==0.13.12' 'uv-build==0.13.12' > "$build_requirements"
+          uv run --locked --no-sync pip-audit --strict --no-deps --disable-pip \
+            -r "$build_requirements"
+
+      - name: Check Compose installation and persistence
+        run: |
+          set -eo pipefail
+          trap 'docker compose down --volumes' EXIT
+          docker compose up --build --wait --wait-timeout 90
+          smoke() {
+            docker compose exec -T brain python -m big_brain.local token |
+              uv run --locked --no-sync python examples/smoke.py
+          }
+          first="$(smoke)"
+          docker compose up --force-recreate --wait --wait-timeout 90
+          second="$(smoke)"
+          test "$first" = "$second"

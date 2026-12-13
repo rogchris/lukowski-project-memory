@@ -1,0 +1,23 @@
+services:
+  brain:
+    build: .
+    entrypoint: ["python", "-m", "big_brain.local"]
+    environment:
+      BRAIN_PORT: "${BRAIN_PORT:-8765}"
+    ports:
+      - "127.0.0.1:${BRAIN_PORT:-8765}:${BRAIN_PORT:-8765}"
+    volumes:
+      - memory:/data
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=16m,noexec,nosuid,nodev
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-m", "big_brain.local", "check"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+volumes:
+  memory:
