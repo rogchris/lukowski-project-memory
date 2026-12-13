@@ -7,7 +7,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
-from lukora.config import ConfigurationError
+from lukowski_project_memory.config import ConfigurationError
 
 from .files import read_json
 from .tokens import Principal, valid_identity

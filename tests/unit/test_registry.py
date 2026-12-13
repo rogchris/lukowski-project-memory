@@ -7,15 +7,15 @@ from typing import Any
 import pytest
 from pydantic import ConfigDict
 
-from lukora.core.modules import Core, LifecycleError, Module
-from lukora.core.tools import (
+from lukowski_project_memory.core.modules import Core, LifecycleError, Module
+from lukowski_project_memory.core.tools import (
     Outcome,
     RegistrationError,
     RequestContext,
     Tool,
     ToolRegistry,
 )
-from lukora.modules.synthetic import SYNTHETIC_MODULE, AddInput, AddOutput, add
+from lukowski_project_memory.modules.synthetic import SYNTHETIC_MODULE, AddInput, AddOutput, add
 
 ADD = Tool("test_add", "Add two integers.", AddInput, AddOutput, add)
 CONTEXT = RequestContext.create("synthetic-version")

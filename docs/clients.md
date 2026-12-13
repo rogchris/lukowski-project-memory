@@ -2,7 +2,7 @@
 
 ## Python MCP SDK 2.3.0
 
-The quickstart runs lukora.demo in the container. Each invocation opens a
+The quickstart runs lukowski_project_memory.demo in the container. Each invocation opens a
 separate ClientSession over Streamable HTTP, discovers tools and uses a fresh
 token. The planner can write. The reviewer has only knowledge.read and a
 separate client grant for demo. Both represent one local operator. The demo
@@ -12,14 +12,14 @@ To exercise the client from outside Docker, run the following in a fresh
 checkout with uv 0.13.12 and the Compose service running.
 
 ```sh
-docker compose exec -T brain python -m lukora.local token | uv run --locked python examples/smoke.py
+docker compose exec -T brain python -m lukowski_project_memory.local token | uv run --locked python examples/smoke.py
 ```
 
 This invokes all four tools and prints the ID of a synthetic storage decision.
 Repeat after `docker compose up --force-recreate --wait` to verify the same ID.
 Each pipeline obtains a fresh token. A token copied into a GUI must be replaced
 after a restart or ten minutes. Keep it out of saved project files and logs.
-For a custom port export LUKORA_PORT in the client shell as well as Compose.
+For a custom port export LUKOWSKI_PROJECT_MEMORY_PORT in the client shell as well as Compose.
 
 ## Optional local inference
 
@@ -32,9 +32,9 @@ The model never receives credentials or arbitrary project notes.
 ```sh
 ollama pull qwen2.5:0.5b
 docker compose up --build --wait
-docker compose exec -T brain python -m lukora.local token | uv run --locked python examples/agents.py plan
+docker compose exec -T brain python -m lukowski_project_memory.local token | uv run --locked python examples/agents.py plan
 docker compose up --force-recreate --wait
-docker compose exec -T brain python -m lukora.local token reader | uv run --locked python examples/agents.py review
+docker compose exec -T brain python -m lukowski_project_memory.local token reader | uv run --locked python examples/agents.py review
 ```
 
 The first agent selects a timezone under a UTC requirement and saves it.
@@ -63,14 +63,14 @@ For local evaluation add this to the config.toml of an isolated Codex profile.
 ```toml
 [mcp_servers.brain]
 url = "http://127.0.0.1:8765/mcp"
-bearer_token_env_var = "LUKORA_READER_TOKEN"
+bearer_token_env_var = "LUKOWSKI_PROJECT_MEMORY_READER_TOKEN"
 ```
 
 Set the variable in the launching shell without storing a token in TOML.
 Example for PowerShell from the checkout after running the planner
 
 ```powershell
-$env:LUKORA_READER_TOKEN = docker compose exec -T brain python -m lukora.local token reader
+$env:LUKOWSKI_PROJECT_MEMORY_READER_TOKEN = docker compose exec -T brain python -m lukowski_project_memory.local token reader
 codex mcp list
 ```
 

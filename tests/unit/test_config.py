@@ -2,9 +2,9 @@ import logging
 
 import pytest
 
-from lukora import __main__ as cli
-from lukora.config import ConfigurationError, Settings, load_settings
-from lukora.logging import Event
+from lukowski_project_memory import __main__ as cli
+from lukowski_project_memory.config import ConfigurationError, Settings, load_settings
+from lukowski_project_memory.logging import Event
 
 
 def test_defaults_and_unrelated_environment() -> None:
@@ -13,7 +13,12 @@ def test_defaults_and_unrelated_environment() -> None:
 
 
 def test_overrides() -> None:
-    settings = load_settings({"LUKORA_LOG_LEVEL": "DEBUG", "LUKORA_ENABLED_MODULES": "[]"})
+    settings = load_settings(
+        {
+            "LUKOWSKI_PROJECT_MEMORY_LOG_LEVEL": "DEBUG",
+            "LUKOWSKI_PROJECT_MEMORY_ENABLED_MODULES": "[]",
+        }
+    )
     assert settings.log_level == "DEBUG"
     assert settings.enabled_modules == ()
 
@@ -21,15 +26,15 @@ def test_overrides() -> None:
 @pytest.mark.parametrize(
     ("key", "value"),
     [
-        ("LUKORA_PASSWORD", "synthetic-private-value"),
-        ("lukora_log_level", "INFO"),
-        ("LUKORA_LOG_LEVEL", "synthetic-private-value"),
-        ("LUKORA_LOG_LEVEL", "x" * 129),
-        ("LUKORA_ENABLED_MODULES", "["),
-        ("LUKORA_ENABLED_MODULES", '["mail"]'),
-        ("LUKORA_ENABLED_MODULES", '["unknown"]'),
-        ("LUKORA_ENABLED_MODULES", "{}"),
-        ("LUKORA_ENABLED_MODULES", "null"),
+        ("LUKOWSKI_PROJECT_MEMORY_PASSWORD", "synthetic-private-value"),
+        ("lukowski_project_memory_log_level", "INFO"),
+        ("LUKOWSKI_PROJECT_MEMORY_LOG_LEVEL", "synthetic-private-value"),
+        ("LUKOWSKI_PROJECT_MEMORY_LOG_LEVEL", "x" * 129),
+        ("LUKOWSKI_PROJECT_MEMORY_ENABLED_MODULES", "["),
+        ("LUKOWSKI_PROJECT_MEMORY_ENABLED_MODULES", '["mail"]'),
+        ("LUKOWSKI_PROJECT_MEMORY_ENABLED_MODULES", '["unknown"]'),
+        ("LUKOWSKI_PROJECT_MEMORY_ENABLED_MODULES", "{}"),
+        ("LUKOWSKI_PROJECT_MEMORY_ENABLED_MODULES", "null"),
     ],
 )
 def test_invalid_config_has_value_free_error(key: str, value: str) -> None:
@@ -42,7 +47,7 @@ def test_invalid_config_has_value_free_error(key: str, value: str) -> None:
 def test_cli_exits_safely_on_invalid_config(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    monkeypatch.setenv("LUKORA_LOG_LEVEL", "synthetic-private-value")
+    monkeypatch.setenv("LUKOWSKI_PROJECT_MEMORY_LOG_LEVEL", "synthetic-private-value")
     monkeypatch.setattr(cli, "configure_logging", lambda *_: None)
     with caplog.at_level(logging.ERROR):
         assert cli.main(()) == 2

@@ -1,7 +1,7 @@
 import pytest
 
-from lukora.logging import Event
-from lukora.security import audit
+from lukowski_project_memory.logging import Event
+from lukowski_project_memory.security import audit
 
 
 def test_audit_warns_once_and_still_enforces_limit(tmp_path, caplog, monkeypatch):

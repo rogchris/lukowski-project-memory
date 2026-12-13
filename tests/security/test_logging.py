@@ -2,7 +2,7 @@ import json
 import logging
 import sys
 
-from lukora.logging import Event, SafeJsonFormatter
+from lukowski_project_memory.logging import Event, SafeJsonFormatter
 
 
 def test_catalogued_event_is_structured() -> None:

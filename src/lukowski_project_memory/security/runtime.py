@@ -19,9 +19,9 @@ from starlette.responses import Response
 from starlette.routing import Router
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from lukora.config import ConfigurationError
-from lukora.core.tools import Outcome, RequestContext
-from lukora.logging import Event
+from lukowski_project_memory.config import ConfigurationError
+from lukowski_project_memory.core.tools import Outcome, RequestContext
+from lukowski_project_memory.logging import Event
 
 from .audit import AuditLog
 from .files import read_json, read_private

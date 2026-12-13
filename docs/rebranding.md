@@ -1,13 +1,13 @@
-# Upgrading a private preview to Lukora
+# Upgrading a private preview to Lukowski Project Memory
 
-The previous preview used BIG BRAIN as its product name. Update the distribution,
-module and command to lukora. Rename direct configuration keys from BIG_BRAIN_*
-to LUKORA_* and the Compose port setting from BRAIN_PORT to LUKORA_PORT. Keep
-the Compose-only LUKORA_PORT and local client token variables out of the
+The previous preview used BIG BRAIN as its product name. Use lukowski-project-memory for the distribution and command, and
+lukowski_project_memory for Python imports. Rename direct configuration keys from BIG_BRAIN_*
+to LUKOWSKI_PROJECT_MEMORY_* and the Compose port setting from BRAIN_PORT to LUKOWSKI_PROJECT_MEMORY_PORT. Keep
+the Compose-only LUKOWSKI_PROJECT_MEMORY_PORT and local client token variables out of the
 direct CLI process environment, which validates its configuration prefix.
 Use a fresh virtual environment to avoid retaining the old command.
 
-The MCP initialize response now identifies the server as lukora. Update client
+The MCP initialize response now identifies the server as lukowski-project-memory. Update client
 registration names as needed and generate fresh local tokens after recreation.
 The MCP path, tool names, scopes, project IDs, data paths and SQLite schema are
 unchanged. External issuer and grant configuration can keep the same values

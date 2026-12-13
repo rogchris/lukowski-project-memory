@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from lukora.core.tools import Payload
+from lukowski_project_memory.core.tools import Payload
 
 from .imap import MAX_UID
 

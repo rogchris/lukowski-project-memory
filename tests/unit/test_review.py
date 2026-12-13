@@ -1,7 +1,7 @@
 import runpy
 from pathlib import Path
 
-from lukora.modules.knowledge.module import AddInput, Store
+from lukowski_project_memory.modules.knowledge.module import AddInput, Store
 
 
 def test_snapshot_review_is_scoped_exact_and_read_only(tmp_path):

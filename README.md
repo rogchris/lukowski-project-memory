@@ -1,13 +1,13 @@
-<img src="docs/assets/logo.svg" width="82" alt="Lukora logo">
+<img src="docs/assets/logo.svg" width="82" alt="Lukowski Project Memory logo">
 
-# Lukora
+# Lukowski Project Memory
 
 **Persistent context. Controlled access.**
 
-[![CI](https://github.com/rogchris/lukora/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rogchris/lukora/actions/workflows/ci.yml)
+[![CI](https://github.com/rogchris/lukowski-project-memory/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rogchris/lukowski-project-memory/actions/workflows/ci.yml)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-354875)](pyproject.toml)
 
-Lukora is a product by Lukowski. It is a self-hosted MCP server for developers who switch between agents.
+Lukowski Project Memory is a product by Lukowski. It is a self-hosted MCP server for developers who switch between agents.
 A planner records why exports use UTC. Tomorrow a reviewer can check that decision
 without receiving the original chat or permission to write. SQLite stores the notes
 and searches them locally. No embedding service, model account or separate database is required.
@@ -22,12 +22,12 @@ Use Docker with Linux containers and Compose v2 or later with
 Install from a checkout. The preview uses a source build.
 
 ```sh
-git clone https://github.com/rogchris/lukora.git
-cd lukora
+git clone https://github.com/rogchris/lukowski-project-memory.git
+cd lukowski-project-memory
 docker compose up --build --wait
-docker compose exec -T brain python -m lukora.demo plan
+docker compose exec -T brain python -m lukowski_project_memory.demo plan
 docker compose up --force-recreate --wait
-docker compose exec -T brain python -m lukora.demo review
+docker compose exec -T brain python -m lukowski_project_memory.demo review
 ```
 
 Actual output from the two Python MCP clients
@@ -48,7 +48,7 @@ Use [two local model agents](docs/clients.md) to try a second example with infer
 Use Streamable HTTP at `http://127.0.0.1:8765/mcp`. For a read-only token run
 
 ```sh
-docker compose exec -T brain python -m lukora.local token reader
+docker compose exec -T brain python -m lukowski_project_memory.local token reader
 ```
 
 Use the result privately as `Authorization: Bearer <token>`. Omit `reader` for
@@ -98,4 +98,4 @@ An [offline review example](docs/review.md) flags exact duplicates without modif
 
 ## Maintainer
 
-Lukora was created and is maintained by [Chris (rogchris)](https://github.com/rogchris). It is a product by Lukowski.
+Lukowski Project Memory was created and is maintained by [Chris (rogchris)](https://github.com/rogchris). It is a product by Lukowski.

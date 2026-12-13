@@ -6,7 +6,7 @@ import stat
 from pathlib import Path
 from typing import Any
 
-from lukora.config import ConfigurationError
+from lukowski_project_memory.config import ConfigurationError
 
 
 def read_private(path: Path, limit: int) -> bytes:

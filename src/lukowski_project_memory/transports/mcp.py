@@ -8,8 +8,8 @@ from importlib.metadata import version
 from mcp import types
 from mcp.server import Server, ServerRequestContext
 
-from lukora.core.modules import Core
-from lukora.core.tools import Outcome, RequestContext, ToolRegistry
+from lukowski_project_memory.core.modules import Core
+from lukowski_project_memory.core.tools import Outcome, RequestContext, ToolRegistry
 
 
 def make_server(core: Core) -> Server[ToolRegistry]:
@@ -60,8 +60,8 @@ def make_server(core: Core) -> Server[ToolRegistry]:
         )
 
     server = Server(
-        "lukora",
-        version=version("lukora"),
+        "lukowski-project-memory",
+        version=version("lukowski-project-memory"),
         lifespan=lifespan,
         on_list_tools=list_tools,
         on_call_tool=call_tool,

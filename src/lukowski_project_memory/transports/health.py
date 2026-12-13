@@ -21,15 +21,17 @@ class SocketConnection(http.client.HTTPConnection):
 def main() -> int:
     try:
         connection: http.client.HTTPConnection
-        if "LUKORA_HTTP_SOCKET" in os.environ:
-            authority = urlsplit(os.environ["LUKORA_RESOURCE_URL"]).netloc
-            connection = SocketConnection(os.environ["LUKORA_HTTP_SOCKET"], authority)
+        if "LUKOWSKI_PROJECT_MEMORY_HTTP_SOCKET" in os.environ:
+            authority = urlsplit(os.environ["LUKOWSKI_PROJECT_MEMORY_RESOURCE_URL"]).netloc
+            connection = SocketConnection(
+                os.environ["LUKOWSKI_PROJECT_MEMORY_HTTP_SOCKET"], authority
+            )
         else:
-            host = os.environ.get("LUKORA_HTTP_HOST", "127.0.0.1")
+            host = os.environ.get("LUKOWSKI_PROJECT_MEMORY_HTTP_HOST", "127.0.0.1")
             if host not in ("127.0.0.1", "::1"):
                 return 1
             connection = http.client.HTTPConnection(
-                host, int(os.environ.get("LUKORA_HTTP_PORT", "8765")), timeout=2
+                host, int(os.environ.get("LUKOWSKI_PROJECT_MEMORY_HTTP_PORT", "8765")), timeout=2
             )
         try:
             connection.request("GET", "/health/ready")

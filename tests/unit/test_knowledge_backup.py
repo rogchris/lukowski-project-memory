@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from lukora.modules.knowledge.module import AddInput, SearchInput, Store
+from lukowski_project_memory.modules.knowledge.module import AddInput, SearchInput, Store
 
 BACKUP = Path(__file__).resolve().parents[2] / "deploy" / "knowledge-backup.py"
 

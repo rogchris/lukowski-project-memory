@@ -11,9 +11,9 @@ from mcp.client.streamable_http import streamable_http_client
 from test_security import ORIGIN, RESOURCE, SyntheticIssuer
 from test_streamable_http import lifespan
 
-from lukora.config import ConfigurationError, Settings
-from lukora.core.tools import Outcome, ToolFailure
-from lukora.modules.knowledge.module import (
+from lukowski_project_memory.config import ConfigurationError, Settings
+from lukowski_project_memory.core.tools import Outcome, ToolFailure
+from lukowski_project_memory.modules.knowledge.module import (
     KNOWLEDGE_SCOPES,
     AddInput,
     ContextInput,
@@ -22,8 +22,8 @@ from lukora.modules.knowledge.module import (
     Store,
     make_knowledge_module,
 )
-from lukora.security.runtime import Security, request_origin
-from lukora.transports.http import make_http_app
+from lukowski_project_memory.security.runtime import Security, request_origin
+from lukowski_project_memory.transports.http import make_http_app
 
 NOTE = {
     "project": "demo",

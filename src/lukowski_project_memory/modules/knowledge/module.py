@@ -15,9 +15,9 @@ from uuid import uuid4
 
 from pydantic import Field, StringConstraints
 
-from lukora.config import ConfigurationError
-from lukora.core.modules import Module
-from lukora.core.tools import Outcome, Payload, Tool, ToolFailure
+from lukowski_project_memory.config import ConfigurationError
+from lukowski_project_memory.core.modules import Module
+from lukowski_project_memory.core.tools import Outcome, Payload, Tool, ToolFailure
 
 _MAX_DATABASE_BYTES = 1024**3
 

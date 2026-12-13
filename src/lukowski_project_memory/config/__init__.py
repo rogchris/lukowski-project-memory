@@ -8,21 +8,21 @@ from urllib.parse import urlsplit
 
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, ValidationError, model_validator
 
-_PREFIX = "LUKORA_"
+_PREFIX = "LUKOWSKI_PROJECT_MEMORY_"
 type LoopbackHost = Literal["127.0.0.1", "::1"]
 
 _FIELDS = {
-    "LUKORA_LOG_LEVEL": "log_level",
-    "LUKORA_ENABLED_MODULES": "enabled_modules",
-    "LUKORA_HTTP_HOST": "http_host",
-    "LUKORA_HTTP_PORT": "http_port",
-    "LUKORA_SECURITY_FILE": "security_file",
-    "LUKORA_MAIL_FILE": "mail_file",
-    "LUKORA_KNOWLEDGE_DIR": "knowledge_dir",
-    "LUKORA_HTTP_SOCKET": "http_socket",
-    "LUKORA_RESOURCE_URL": "resource_url",
-    "LUKORA_PUBLIC_RESOURCE_URL": "public_resource_url",
-    "LUKORA_PUBLIC_CLIENT_ID": "public_client_id",
+    "LUKOWSKI_PROJECT_MEMORY_LOG_LEVEL": "log_level",
+    "LUKOWSKI_PROJECT_MEMORY_ENABLED_MODULES": "enabled_modules",
+    "LUKOWSKI_PROJECT_MEMORY_HTTP_HOST": "http_host",
+    "LUKOWSKI_PROJECT_MEMORY_HTTP_PORT": "http_port",
+    "LUKOWSKI_PROJECT_MEMORY_SECURITY_FILE": "security_file",
+    "LUKOWSKI_PROJECT_MEMORY_MAIL_FILE": "mail_file",
+    "LUKOWSKI_PROJECT_MEMORY_KNOWLEDGE_DIR": "knowledge_dir",
+    "LUKOWSKI_PROJECT_MEMORY_HTTP_SOCKET": "http_socket",
+    "LUKOWSKI_PROJECT_MEMORY_RESOURCE_URL": "resource_url",
+    "LUKOWSKI_PROJECT_MEMORY_PUBLIC_RESOURCE_URL": "public_resource_url",
+    "LUKOWSKI_PROJECT_MEMORY_PUBLIC_CLIENT_ID": "public_client_id",
 }
 
 

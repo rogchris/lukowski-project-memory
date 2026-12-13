@@ -3,7 +3,7 @@ requires = ["uv_build==0.13.12"]
 build-backend = "uv_build"
 
 [project]
-name = "lukora"
+name = "lukowski-project-memory"
 version = "0.1.0"
 description = "Persistent context. Controlled access."
 authors = [{ name = "Chris (rogchris)" }]
@@ -22,11 +22,11 @@ dependencies = [
 ]
 
 [project.urls]
-Source = "https://github.com/rogchris/lukora"
-Issues = "https://github.com/rogchris/lukora/issues"
+Source = "https://github.com/rogchris/lukowski-project-memory"
+Issues = "https://github.com/rogchris/lukowski-project-memory/issues"
 
 [project.scripts]
-lukora = "lukora.__main__:main"
+lukowski-project-memory = "lukowski_project_memory__main__:main"
 
 [dependency-groups]
 dev = ["httpx2==2.17.0", "pytest==9.2.0", "ruff==0.17.6"]

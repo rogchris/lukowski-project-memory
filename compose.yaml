@@ -1,11 +1,11 @@
 services:
   brain:
     build: .
-    entrypoint: ["python", "-m", "lukora.local"]
+    entrypoint: ["python", "-m", "lukowski_project_memory.local"]
     environment:
-      LUKORA_PORT: "${LUKORA_PORT:-8765}"
+      LUKOWSKI_PROJECT_MEMORY_PORT: "${LUKOWSKI_PROJECT_MEMORY_PORT:-8765}"
     ports:
-      - "127.0.0.1:${LUKORA_PORT:-8765}:${LUKORA_PORT:-8765}"
+      - "127.0.0.1:${LUKOWSKI_PROJECT_MEMORY_PORT:-8765}:${LUKOWSKI_PROJECT_MEMORY_PORT:-8765}"
     volumes:
       - memory:/data
     read_only: true
@@ -14,7 +14,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     healthcheck:
-      test: ["CMD", "python", "-m", "lukora.local", "check"]
+      test: ["CMD", "python", "-m", "lukowski_project_memory.local", "check"]
       interval: 10s
       timeout: 5s
       retries: 5

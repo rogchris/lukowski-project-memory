@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from lukora.core.tools import Outcome, ToolFailure
-from lukora.modules.knowledge import module as memory
+from lukowski_project_memory.core.tools import Outcome, ToolFailure
+from lukowski_project_memory.modules.knowledge import module as memory
 
 
 def note(key, **kwargs):

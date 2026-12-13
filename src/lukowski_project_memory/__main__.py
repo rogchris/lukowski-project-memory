@@ -7,13 +7,13 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from lukora.config import ConfigurationError, load_settings
-from lukora.logging import Event, configure_logging
-from lukora.modules.knowledge.module import KNOWLEDGE_SCOPES, make_knowledge_module
-from lukora.modules.mail.module import MAIL_SCOPES, make_mail_module
-from lukora.modules.synthetic import SYNTHETIC_MODULE
-from lukora.security.runtime import request_actor, request_objects, request_origin
-from lukora.transports.http import serve_http
+from lukowski_project_memory.config import ConfigurationError, load_settings
+from lukowski_project_memory.logging import Event, configure_logging
+from lukowski_project_memory.modules.knowledge.module import KNOWLEDGE_SCOPES, make_knowledge_module
+from lukowski_project_memory.modules.mail.module import MAIL_SCOPES, make_mail_module
+from lukowski_project_memory.modules.synthetic import SYNTHETIC_MODULE
+from lukowski_project_memory.security.runtime import request_actor, request_objects, request_origin
+from lukowski_project_memory.transports.http import serve_http
 
 _logger = logging.getLogger(__name__)
 _MODULES = (SYNTHETIC_MODULE,)

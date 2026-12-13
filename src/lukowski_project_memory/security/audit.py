@@ -9,7 +9,7 @@ import stat
 from datetime import UTC, datetime
 from pathlib import Path
 
-from lukora.logging import Event
+from lukowski_project_memory.logging import Event
 
 from .tokens import Principal
 

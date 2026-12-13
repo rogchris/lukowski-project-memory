@@ -11,9 +11,9 @@ from starlette.routing import Route
 from starlette.types import ASGIApp, Receive, Scope, Send
 from uvicorn import Config, Server
 
-from lukora.config import ConfigurationError, Settings
-from lukora.core.modules import Core, Module
-from lukora.security.runtime import Security
+from lukowski_project_memory.config import ConfigurationError, Settings
+from lukowski_project_memory.core.modules import Core, Module
+from lukowski_project_memory.security.runtime import Security
 
 from .mcp import make_server
 

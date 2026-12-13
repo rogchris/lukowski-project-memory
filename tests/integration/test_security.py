@@ -27,12 +27,12 @@ from mcp.shared.auth import (
 )
 from test_streamable_http import lifespan
 
-from lukora.config import ConfigurationError, Settings
-from lukora.core.modules import Module
-from lukora.core.tools import Tool
-from lukora.modules.synthetic import SYNTHETIC_MODULE, AddInput, AddOutput, add
-from lukora.security.runtime import Security
-from lukora.transports.http import make_http_app
+from lukowski_project_memory.config import ConfigurationError, Settings
+from lukowski_project_memory.core.modules import Module
+from lukowski_project_memory.core.tools import Tool
+from lukowski_project_memory.modules.synthetic import SYNTHETIC_MODULE, AddInput, AddOutput, add
+from lukowski_project_memory.security.runtime import Security
+from lukowski_project_memory.transports.http import make_http_app
 
 ORIGIN = "http://127.0.0.1:8765"
 RESOURCE = f"{ORIGIN}/mcp"

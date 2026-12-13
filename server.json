@@ -1,18 +1,18 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.rogchris/lukora",
-  "title": "Lukora",
+  "name": "io.github.rogchris/lukowski-project-memory",
+  "title": "Lukowski Project Memory",
   "description": "Self-hosted project memory for MCP agents with scoped access.",
   "version": "0.1.0",
   "repository": {
-    "url": "https://github.com/rogchris/lukora",
+    "url": "https://github.com/rogchris/lukowski-project-memory",
     "source": "github"
   },
   "packages": [
     {
       "registryType": "oci",
       "registryBaseUrl": "https://ghcr.io",
-      "identifier": "ghcr.io/rogchris/lukora:0.1.0",
+      "identifier": "ghcr.io/rogchris/lukowski-project-memory:0.1.0",
       "transport": {
         "type": "streamable-http",
         "url": "http://127.0.0.1:8765/mcp"

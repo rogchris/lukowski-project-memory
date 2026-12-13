@@ -1,6 +1,6 @@
-# Lukora v0.1.0 Public Preview
+# Lukowski Project Memory v0.1.0 Public Preview
 
-Persistent context. Controlled access. Lukora is maintained by [Chris (rogchris)](https://github.com/rogchris).
+Persistent context. Controlled access. Lukowski Project Memory is maintained by [Chris (rogchris)](https://github.com/rogchris).
 
 Developers can save decisions in one MCP session and retrieve them with a
 read-only identity after a restart. Four knowledge tools support explicit

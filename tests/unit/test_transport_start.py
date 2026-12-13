@@ -5,10 +5,10 @@ from dataclasses import dataclass
 import pytest
 from uvicorn import Config
 
-from lukora import __main__ as cli
-from lukora.config import ConfigurationError, Settings, load_settings
-from lukora.logging import Event
-from lukora.transports import http
+from lukowski_project_memory import __main__ as cli
+from lukowski_project_memory.config import ConfigurationError, Settings, load_settings
+from lukowski_project_memory.logging import Event
+from lukowski_project_memory.transports import http
 
 
 @pytest.mark.parametrize(
@@ -16,21 +16,21 @@ from lukora.transports import http
 )
 def test_non_numeric_loopback_or_unsafe_bind_is_rejected(host: str) -> None:
     with pytest.raises(ConfigurationError, match="Invalid hub setting"):
-        load_settings({"LUKORA_HTTP_HOST": host})
+        load_settings({"LUKOWSKI_PROJECT_MEMORY_HTTP_HOST": host})
 
 
 @pytest.mark.parametrize("port", ["0", "65536", "-1", "8765 ", "８７６５"])
 def test_invalid_listener_port_is_rejected(port: str) -> None:
     with pytest.raises(ConfigurationError):
-        load_settings({"LUKORA_HTTP_PORT": port})
+        load_settings({"LUKOWSKI_PROJECT_MEMORY_HTTP_PORT": port})
 
 
 def test_module_configuration_is_explicit_and_unique() -> None:
-    source = {"LUKORA_ENABLED_MODULES": '["synthetic"]'}
+    source = {"LUKOWSKI_PROJECT_MEMORY_ENABLED_MODULES": '["synthetic"]'}
     assert load_settings(source, available_modules={"synthetic"}).enabled_modules == ("synthetic",)
     with pytest.raises(ConfigurationError, match="Duplicate enabled module"):
         load_settings(
-            {"LUKORA_ENABLED_MODULES": '["synthetic","synthetic"]'},
+            {"LUKOWSKI_PROJECT_MEMORY_ENABLED_MODULES": '["synthetic","synthetic"]'},
             available_modules={"synthetic"},
         )
 
@@ -54,7 +54,9 @@ def test_http_runner_uses_only_validated_loopback(
 
     monkeypatch.setattr(http, "Server", FakeServer)
     monkeypatch.setattr(http, "make_http_app", lambda *_: object())
-    settings = load_settings({"LUKORA_HTTP_HOST": host, "LUKORA_HTTP_PORT": "12345"})
+    settings = load_settings(
+        {"LUKOWSKI_PROJECT_MEMORY_HTTP_HOST": host, "LUKOWSKI_PROJECT_MEMORY_HTTP_PORT": "12345"}
+    )
     asyncio.run(http.serve_http([], settings, {}))
 
 

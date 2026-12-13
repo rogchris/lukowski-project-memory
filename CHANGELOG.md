@@ -14,5 +14,5 @@ No stable release has been published.
 
 ## Preview naming
 
-The preview uses the Lukora package, command and MCP server identity. See the
+The preview uses the Lukowski Project Memory package, command and MCP server identity. See the
 [upgrade notes](docs/rebranding.md) for private preview users.

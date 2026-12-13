@@ -1,1 +1,0 @@
-"""Lukora foundation."""

@@ -14,9 +14,9 @@ cleanup() {
 trap cleanup EXIT
 export COMPOSE_PROJECT_NAME="$first"
 docker compose up --build --wait
-docker compose exec -T brain python -m lukora.demo plan
+docker compose exec -T brain python -m lukowski_project_memory.demo plan
 smoke() {
-  docker compose exec -T brain python -m lukora.local token |
+  docker compose exec -T brain python -m lukowski_project_memory.local token |
     uv run --locked --no-sync python examples/smoke.py
 }
 before=$(smoke)
@@ -26,7 +26,7 @@ export COMPOSE_PROJECT_NAME="$second"
 docker compose build
 python3 examples/volume.py restore "$work/memory.tar"
 docker compose up --wait
-docker compose exec -T brain python -m lukora.demo review
+docker compose exec -T brain python -m lukowski_project_memory.demo review
 after=$(smoke)
 test "$before" = "$after"
 docker compose stop

@@ -10,7 +10,7 @@ permissions: {}
 jobs:
   publish:
     if: >-
-      github.repository == 'rogchris/lukora' &&
+      github.repository == 'rogchris/lukowski-project-memory' &&
       github.ref == 'refs/tags/v0.1.0' &&
       inputs.confirmation == 'v0.1.0' &&
       vars.GHCR_APPROVED_SHA == github.sha
@@ -46,7 +46,7 @@ jobs:
           GHCR_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          image=ghcr.io/rogchris/lukora
+          image=ghcr.io/rogchris/lukowski-project-memory
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io' EXIT
           for arch in amd64 arm64; do
