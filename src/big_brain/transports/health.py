@@ -1,4 +1,4 @@
-"""Container-local readiness probe over the configured Unix socket."""
+"""Container-local readiness probe for Unix sockets and operator loopback mode."""
 
 import http.client
 import os
@@ -20,8 +20,17 @@ class SocketConnection(http.client.HTTPConnection):
 
 def main() -> int:
     try:
-        authority = urlsplit(os.environ["BIG_BRAIN_RESOURCE_URL"]).netloc
-        connection = SocketConnection(os.environ["BIG_BRAIN_HTTP_SOCKET"], authority)
+        connection: http.client.HTTPConnection
+        if "BIG_BRAIN_HTTP_SOCKET" in os.environ:
+            authority = urlsplit(os.environ["BIG_BRAIN_RESOURCE_URL"]).netloc
+            connection = SocketConnection(os.environ["BIG_BRAIN_HTTP_SOCKET"], authority)
+        else:
+            host = os.environ.get("BIG_BRAIN_HTTP_HOST", "127.0.0.1")
+            if host not in ("127.0.0.1", "::1"):
+                return 1
+            connection = http.client.HTTPConnection(
+                host, int(os.environ.get("BIG_BRAIN_HTTP_PORT", "8765")), timeout=2
+            )
         try:
             connection.request("GET", "/health/ready")
             with connection.getresponse() as response:

@@ -9,6 +9,7 @@ from enum import StrEnum
 class Event(StrEnum):
     FOUNDATION_READY = "foundation_ready"
     CONFIGURATION_INVALID = "configuration_invalid"
+    AUDIT_NEAR_CAPACITY = "audit_near_capacity"
     AUDIT_UNAVAILABLE = "audit_unavailable"
     TRANSPORT_FAILED = "transport_failed"
 

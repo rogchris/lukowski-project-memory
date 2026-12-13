@@ -1,18 +1,23 @@
 # Roadmap
 
-## Before public preview
+## Private candidate
 
-- Approve licensing, verify rights and dependencies, and enable private security reporting.
-- Recheck the runtime image, CI, branch rules and a clean installation.
-- Document one tested MCP client and rehearse a restore on a disposable volume.
+- Verify clean setup, restore and role separation after every material change.
+- Complete license approval and image redistribution review.
+- Confirm confidential reporting and main branch enforcement before inviting contributions.
 
-## First preview
+## First public preview, after approval
 
-- Improve token renewal guidance and make audit capacity visible to operators.
-- Verify upgrades from the previous schema with synthetic snapshots.
-- Collect installation feedback before adding more integrations.
+- Publish a reviewed source tag with installation and rollback instructions.
+- Collect reproducible reports about token renewal and client compatibility.
+- Test on a native ARM64 host and document one independent desktop MCP client.
 
-## Later
+## Later, based on feedback
 
-Consider a second client walkthrough and a portable project export only
-after confirming demand, access boundaries and data handling requirements.
+- Evaluate project export with explicit permission and provenance.
+- Consider a more convenient local credential flow if manual renewal blocks real clients.
+- Evaluate broader duplicate suggestions against reviewed examples before expanding beyond exact matches.
+
+Use [Issues](https://github.com/rogchris/big-brain/issues) for reproducible work
+and [Discussions](https://github.com/rogchris/big-brain/discussions) for use cases.
+No dates or integrations are promised.

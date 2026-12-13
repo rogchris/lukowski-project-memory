@@ -3,10 +3,13 @@
 import hashlib
 import hmac
 import json
+import logging
 import os
 import stat
 from datetime import UTC, datetime
 from pathlib import Path
+
+from big_brain.logging import Event
 
 from .tokens import Principal
 
@@ -17,6 +20,7 @@ class AuditLog:
     def __init__(self, path: Path, key: bytes) -> None:
         self._path = path
         self._key = key
+        self._warned = False
         # Probe the destination before allowing the HTTP listener to start.
         fd = self._open()
         os.close(fd)
@@ -50,11 +54,15 @@ class AuditLog:
         )
         fd = self._open()
         try:
-            if os.fstat(fd).st_size + len(line) > _MAX_AUDIT_BYTES:
+            size = os.fstat(fd).st_size + len(line)
+            if size > _MAX_AUDIT_BYTES:
                 raise OSError("Audit capacity exhausted.")
             if os.write(fd, line) != len(line):
                 raise OSError("Incomplete audit record.")
             os.fsync(fd)
+            if size >= _MAX_AUDIT_BYTES * 0.9 and not self._warned:
+                logging.getLogger(__name__).warning(Event.AUDIT_NEAR_CAPACITY)
+                self._warned = True
         finally:
             os.close(fd)
 

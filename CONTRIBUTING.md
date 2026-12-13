@@ -26,3 +26,13 @@ metadata when relevant. Never include local data or credentials.
 
 Open a pull request describing behavior, risks and tests. Wait for green CI
 and review before merging. See [release procedure](docs/releases.md).
+
+## Local setup
+
+Use Linux or WSL with the checkout on a Linux filesystem for POSIX file tests.
+Use Docker Desktop with Linux containers for the quickstart on Windows.
+Check SQLite with `uv run --locked python -c "import sqlite3; print(sqlite3.sqlite_version)"`.
+Use a current patched SQLite with FTS5, preferably 3.54.1 or later.
+After the unit suite, run `sh examples/restore-check.sh` on a disposable
+Docker host with a free port. It creates two isolated projects and cleans
+them up on exit. Never use production credentials or volumes for development.

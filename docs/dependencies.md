@@ -69,4 +69,10 @@ Inventory from uv.lock and distribution metadata. Includes development, audit an
 | uv | 0.13.12 | MIT OR Apache-2.0 |
 | uv-build | 0.13.12 | MIT OR Apache-2.0 |
 
-The runtime also uses CPython, SQLite and Debian packages. Inspect /usr/share/doc/*/copyright in the built image. Preserve notices, review MPL obligations for certifi and verify corresponding source requirements for system packages before redistribution. No binary distribution is approved here.
+The runtime also uses CPython, SQLite and Alpine Linux. Run apk info -vv
+in the image and inspect the license fields in /lib/apk/db/installed.
+Before distributing an image, collect notices and corresponding source
+for the exact package versions, including BusyBox, readline, apk-tools,
+other GPL/LGPL packages and MPL certificate data. Check upstream terms
+for scanner labels such as blessing and X-11. No binary distribution is approved.
+Ollama and model weights are optional external examples and are not bundled.

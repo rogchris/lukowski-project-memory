@@ -1,4 +1,4 @@
-"""Bounded read-only IMAP adapter for IMAP."""
+"""Bounded read-only IMAP adapter."""
 
 import asyncio
 import base64
