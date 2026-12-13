@@ -17,6 +17,7 @@ The memory volume holds plaintext data under /data. Protect the host and backups
 | Symptom | Check |
 | --- | --- |
 | Startup fails | Run docker compose ps and docker compose logs brain. Check port conflicts and volume ownership. |
+| 429 | Honor Retry-After. If a new MCP session repeatedly fails to connect, pause for 25 seconds without requests before reopening it. Reissuing a token does not reset the client budget. |
 | 401 | Generate a new token. Verify the Authorization header and system clock. |
 | 421 or 403 | Match the numeric host, port and Origin exactly. |
 | UNKNOWN_TOOL | Check spelling, project, scope and grant. Denials can hide a tool. |

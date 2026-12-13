@@ -78,3 +78,15 @@ In a new session use project_context on demo with query UTC. Expect the
 report decision. Use the actual numeric port if customized. Renew by rerunning
 the assignment and starting a new process after expiry or recreation.
 Clear the variable when finished. Do not send sensitive records to a model.
+
+### When discovery works but the first call fails
+
+The SDK demo reviewer and the local Codex reader share one identity. Discovery,
+handshake and tool requests each consume capacity. Rapid reconnects can produce
+HTTP 429 even with a fresh token. Codex may wrap this in a transport error or
+an internal RPC error. Check the last part of the error before changing credentials.
+
+Keep a session open where possible and honor Retry-After. The per-identity bucket
+holds 12 requests and refills at 30 requests per minute. For a full cold start
+after repeated attempts, leave that identity idle for 25 seconds, then reconnect
+once. A 401 instead means the credential must be checked or renewed.
