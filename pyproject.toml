@@ -5,7 +5,9 @@ build-backend = "uv_build"
 [project]
 name = "lukora"
 version = "0.1.0"
-description = "Project memory for MCP clients"
+description = "Persistent context. Controlled access."
+authors = [{ name = "Chris (rogchris)" }]
+maintainers = [{ name = "Chris (rogchris)" }]
 readme = "README.md"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.12.16,<3.13"
@@ -18,6 +20,10 @@ dependencies = [
     "starlette==1.10.0",
     "uvicorn==0.55.0",
 ]
+
+[project.urls]
+Source = "https://github.com/rogchris/lukora"
+Issues = "https://github.com/rogchris/lukora/issues"
 
 [project.scripts]
 lukora = "lukora.__main__:main"

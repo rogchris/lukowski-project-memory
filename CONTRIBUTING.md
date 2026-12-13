@@ -39,7 +39,7 @@ them up on exit. Never use production credentials or volumes for development.
 
 ## Questions, reports and proposals
 
-Use [Discussions](https://github.com/lukora-dev/lukora/discussions) Q&A for
+Use [Discussions](https://github.com/rogchris/lukora/discussions) Q&A for
 setup questions, Ideas for a concrete use case, General for project feedback,
 and Show and tell for a workflow you have tried. Search first and include
 versions and synthetic examples. Use the issue forms for reproducible bugs

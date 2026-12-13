@@ -2,11 +2,9 @@
 
 # Lukora
 
-**Shared project memory for AI agents.**
+**Persistent context. Controlled access.**
 
-Your agents change. Your project knowledge stays.
-
-[![CI](https://github.com/lukora-dev/lukora/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lukora-dev/lukora/actions/workflows/ci.yml)
+[![CI](https://github.com/rogchris/lukora/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rogchris/lukora/actions/workflows/ci.yml)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-354875)](pyproject.toml)
 
 Lukora is a product by Lukowski. It is a self-hosted MCP server for developers who switch between agents.
@@ -24,7 +22,7 @@ Use Docker with Linux containers and Compose v2 or later with
 Install from a checkout. The preview uses a source build.
 
 ```sh
-git clone https://github.com/lukora-dev/lukora.git
+git clone https://github.com/rogchris/lukora.git
 cd lukora
 docker compose up --build --wait
 docker compose exec -T brain python -m lukora.demo plan
@@ -97,3 +95,7 @@ An [offline review example](docs/review.md) flags exact duplicates without modif
 - [Security policy](SECURITY.md) · [Runtime review](docs/security-review.md) · [Dependencies](docs/dependencies.md)
 - [Contributing](CONTRIBUTING.md) · [Roadmap](docs/roadmap.md) · [Release procedure](docs/releases.md)
 - [Product comparisons](docs/competitive-analysis.md) · [Preview notes](docs/release-notes.md)
+
+## Maintainer
+
+Lukora was created and is maintained by [Chris (rogchris)](https://github.com/rogchris). It is a product by Lukowski.

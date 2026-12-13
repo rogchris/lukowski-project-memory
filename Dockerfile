@@ -18,7 +18,9 @@ RUN /usr/local/bin/python -m pip uninstall -y pip \
     && rm -rf /usr/local/lib/python3.12/ensurepip
 RUN python -c "import sqlite3; assert sqlite3.sqlite_version_info >= (3,54,1); sqlite3.connect(':memory:').execute('create virtual table probe using fts5(body)')"
 RUN mkdir -m 700 /data && chown 10001:10001 /data
-LABEL org.opencontainers.image.source="https://github.com/lukora-dev/lukora"
+LABEL io.modelcontextprotocol.server.name="io.github.rogchris/lukora" \
+      org.opencontainers.image.title="Lukora" \
+      org.opencontainers.image.source="https://github.com/rogchris/lukora"
 USER 10001:10001
 HEALTHCHECK --interval=15s --timeout=5s --start-period=15s CMD ["python", "-m", "lukora.transports.health"]
 ENTRYPOINT ["/opt/venv/bin/lukora"]

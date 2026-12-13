@@ -1,6 +1,6 @@
-# v0.1.0 preview notes (draft)
+# Lukora v0.1.0 Public Preview
 
-Prepared package version 0.1.0. No tag or published release.
+Persistent context. Controlled access. Lukora is maintained by [Chris (rogchris)](https://github.com/rogchris).
 
 Developers can save decisions in one MCP session and retrieve them with a
 read-only identity after a restart. Four knowledge tools support explicit
@@ -14,7 +14,7 @@ decision and the denied requests. Use [the SDK guide](clients.md) for a host cli
 
 ## Upgrading an evaluation installation
 
-Stop writes. [Snapshot the old volume](operations.md#cold-volume-rehearsal)
+See the [name and configuration changes](rebranding.md). Stop writes. [Snapshot the old volume](operations.md#cold-volume-rehearsal)
 and retain the old image, Compose project name and configuration. Use the
 snapshot helper from this revision with the service stopped and check archive
 permissions. Restore to a new project first. The database schema is unchanged.
