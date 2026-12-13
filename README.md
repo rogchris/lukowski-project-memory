@@ -12,7 +12,7 @@ A planner records why exports use UTC. Tomorrow a reviewer can check that decisi
 without receiving the original chat or permission to write. SQLite stores the notes
 and searches them locally. No embedding service, model account or separate database is required.
 
-**Private preview build · 0.1.0.** [License pending](LICENSE). No release or container has been published.
+**Preview candidate · 0.1.0.** Licensed under [Apache 2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Try a handoff
 

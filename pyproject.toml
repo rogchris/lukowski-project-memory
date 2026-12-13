@@ -9,7 +9,8 @@ description = "Persistent context. Controlled access."
 authors = [{ name = "Chris (rogchris)" }]
 maintainers = [{ name = "Chris (rogchris)" }]
 readme = "README.md"
-license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.12.16,<3.13"
 dependencies = [
     "jsonschema==4.26.0",

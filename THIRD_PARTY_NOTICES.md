@@ -1,7 +1,8 @@
 # Third-party notices and distribution boundaries
 
-The project's own license remains pending. Apache License 2.0 is proposed.
-No permission to redistribute this project follows from the licenses below.
+The project is licensed under Apache License 2.0. See LICENSE and NOTICE.
+Third-party components retain the licenses and copyright notices identified
+in the versioned inventory and in their upstream distributions.
 
 The source checkout references dependencies through pyproject.toml and uv.lock.
 The [versioned inventory](docs/dependencies.md) lists all 62 external lock entries
