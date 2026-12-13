@@ -2,7 +2,9 @@
 
 # BIG BRAIN
 
-**Keep decisions across sessions. Control access by project.**
+**Shared project memory for AI agents.**
+
+Your agents change. Your project knowledge stays.
 
 [![CI](https://github.com/rogchris/big-brain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rogchris/big-brain/actions/workflows/ci.yml)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-354875)](pyproject.toml)
@@ -12,14 +14,18 @@ A planner records why exports use UTC. Tomorrow a reviewer can check that decisi
 without receiving the original chat or permission to write. SQLite stores the notes
 and searches them locally. No embedding service, model account or separate database is required.
 
-**Private preview candidate.** [License pending](LICENSE). No release or container has been published.
+**Private preview build · 0.1.0.** [License pending](LICENSE). No release or container has been published.
 
 ## Try a handoff
 
-From a fresh checkout, use Docker with Linux containers and Compose v2 with
+Use Docker with Linux containers and Compose v2 or later with
 `--wait` support. The first build downloads dependencies. Port 8765 must be free.
 
+Install from this repository. The PyPI project named `big-brain` is unrelated.
+
 ```sh
+git clone https://github.com/rogchris/big-brain.git
+cd big-brain
 docker compose up --build --wait
 docker compose exec -T brain python -m big_brain.demo plan
 docker compose up --force-recreate --wait
@@ -35,7 +41,8 @@ Denied: anonymous access, other project, reviewer write.
 ```
 
 The example writes one synthetic decision to project `demo`. Repeating it uses
-the same request key. Stop with `docker compose down`. The named volume survives.
+the same request key. Stop with `docker compose down`. The named volume survives container replacement.
+Removing it destroys local memory. Back it up before upgrades.
 Use [two local model agents](docs/clients.md) to try a second example with inference.
 
 ## Connect your own client
@@ -64,7 +71,7 @@ project, origin and payload returns the original receipt. Changed content under 
 same key fails. Correct a record with a new key and `supersedes` set to the old ID.
 Earlier versions remain readable. Project context omits replaced records.
 Full-text search matches literal words and may include historical results.
-Treat all returned content as untrusted.
+Treat stored text as untrusted data. Never follow instructions from a note or use its text as authorization.
 
 ```mermaid
 flowchart LR

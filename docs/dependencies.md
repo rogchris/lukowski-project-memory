@@ -76,3 +76,22 @@ for the exact package versions, including BusyBox, readline, apk-tools,
 other GPL/LGPL packages and MPL certificate data. Check upstream terms
 for scanner labels such as blessing and X-11. No binary distribution is approved.
 Ollama and model weights are optional external examples and are not bundled.
+
+## 0.1.0 release audit
+
+The declared licenses of the 62 third-party lock entries and two uv tools
+were checked against their version-specific PyPI metadata on 2026-12-13.
+The target images contain 28 external Python distributions and 38 Alpine
+records, including one virtual dependency group. Five upstream SBOMs in
+cryptography, pydantic-core and rpds-py also describe native components.
+For the 127 registry crates with SHA-256 digests, the license files were
+collected from matching crate archives. Seven cryptography workspace crates
+inherit Apache-2.0 OR BSD-3-Clause from the verified 51.0.0 source archive.
+Upstream SBOMs can include build-only code. A recorded dependency alone does
+not prove a specific binary linkage.
+
+Check OpenSSL 4.1.1 in the cryptography wheel separately from the Alpine
+library. The libgcc entry in auditwheel metadata needs confirmation of the
+actual distributed files and applicability of the GCC Runtime Library Exception.
+Keep [Unicode notices](https://www.unicode.org/license.txt) and review
+compiler-specific exceptions. See [third-party notices](../THIRD_PARTY_NOTICES.md).

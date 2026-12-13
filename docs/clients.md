@@ -49,3 +49,32 @@ Reviewer selected invoice fixture: 12:00Z
 The default model endpoint is IPv4 loopback on 11434. Set OLLAMA_PORT for
 another local port. A rejected choice fails the demo. Model outputs can vary.
 The script does not check every invoice rule or establish model quality.
+
+## Codex CLI 0.177.4
+
+Tested using the real Codex app-server over stdio on Windows, with a temporary
+CODEX_HOME and no model turn. A Python MCP client saved the quickstart decision.
+After recreation a separate Codex session discovered knowledge_get,
+knowledge_search and project_context and retrieved the UTC entry. The writer
+tool was absent. The desktop GUI was not part of this test.
+
+For local evaluation add this to the config.toml of an isolated Codex profile.
+
+```toml
+[mcp_servers.brain]
+url = "http://127.0.0.1:8765/mcp"
+bearer_token_env_var = "BRAIN_READER_TOKEN"
+```
+
+Set the variable in the launching shell without storing a token in TOML.
+Example for PowerShell from the checkout after running the planner
+
+```powershell
+$env:BRAIN_READER_TOKEN = docker compose exec -T brain python -m big_brain.local token reader
+codex mcp list
+```
+
+In a new session use project_context on demo with query UTC. Expect the
+report decision. Use the actual numeric port if customized. Renew by rerunning
+the assignment and starting a new process after expiry or recreation.
+Clear the variable when finished. Do not send sensitive records to a model.

@@ -1,6 +1,6 @@
 # v0.1.0 preview notes (draft)
 
-Candidate package version 0.1.0rc1. No tag or published release.
+Prepared package version 0.1.0. No tag or published release.
 
 Developers can save decisions in one MCP session and retrieve them with a
 read-only identity after a restart. Four knowledge tools support explicit
@@ -24,6 +24,11 @@ search, grants and a retried write. Keep the original volume until sign-off.
 For rollback stop writes, preserve subsequent changes and use the prior
 image with its matching original data and configuration.
 
+The main database has a 1 GiB growth ceiling. Existing larger databases are
+not truncated. New writes that require more pages may return LIMIT_EXCEEDED.
+Search and context entries now include an untrusted flag. Test clients that
+strictly validate output schemas before upgrading.
+
 ## Limitations
 
 Single-operator local setup, plain local storage, ten-minute manual tokens,
@@ -31,4 +36,4 @@ literal search, no deletion or automatic consolidation. The audit file has a
 50 MiB limit. Native ARM hardware and live third-party IMAP/OAuth have not
 been qualified. No hosted endpoint, public image or automated deployment.
 Review [security](security-review.md), licensing and the [release checklist](releases.md)
-before moving from the candidate to 0.1.0.
+before moving from the candidate to publication.

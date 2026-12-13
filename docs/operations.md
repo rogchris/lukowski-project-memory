@@ -127,3 +127,24 @@ Stop the recovery instance with `docker compose down`, unset COMPOSE_PROJECT_NAM
 and start the original service only after deciding which copy is authoritative.
 Never allow two services to write the same volume. For disposable tests run
 `sh examples/restore-check.sh` with uv dependencies installed and a free port.
+
+## Storage and trust boundaries
+
+The service limits growth of the main SQLite file to 1 GiB per database across
+all projects. It does not truncate larger existing files. LIMIT_EXCEEDED can
+mean that a write needs another page or the filesystem is full. Stop imports,
+check free space and take a verified backup before maintenance. Plan capacity
+for SQLite journals, temporary files, backups and the separate audit log.
+This is not a filesystem quota. The maximum applies to service connections.
+A writer can still consume shared capacity. Restrict write grants accordingly.
+
+Retrieved titles, bodies and excerpts can contain hostile instructions.
+The server stores them as text and marks returned records untrusted. Clients
+must enforce their own tool permissions, avoid interpolating notes into
+commands and require independent authorization for consequential actions.
+Never derive a project grant or a token from a retrieved entry.
+
+For backups use a dedicated directory accessible only to the operator.
+Prevent concurrent edits to the archive and verify its checksum through a
+trusted channel. The helper validates the same open stream it restores.
+It cannot authenticate the creator or establish the safety of SQLite content.
