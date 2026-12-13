@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" fill="#10182b" rx="28"/><g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path stroke="#70ebc9" d="M56 104V29C56 10 28 9 26 31C6 34 7 59 19 64C4 73 12 96 28 96C30 115 56 119 56 104ZM26 31Q25 47 38 47M19 64H32Q40 64 40 77"/><path stroke="#a8b7ff" d="M72 104V29C72 10 100 9 102 31C122 34 121 59 109 64C124 73 116 96 100 96C98 115 72 119 72 104ZM102 31Q103 47 90 47M109 64H96Q88 64 88 77"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Lukora</title>
+  <rect width="128" height="128" rx="28" fill="#10182b"/>
+  <path d="M37 31v58h50" fill="none" stroke="#70ebc9" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="87" cy="50" r="8" fill="#a8b7ff"/>
+</svg>

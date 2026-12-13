@@ -1,7 +1,7 @@
 import pytest
 
-from big_brain.logging import Event
-from big_brain.security import audit
+from lukora.logging import Event
+from lukora.security import audit
 
 
 def test_audit_warns_once_and_still_enforces_limit(tmp_path, caplog, monkeypatch):

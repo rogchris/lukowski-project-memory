@@ -8,8 +8,8 @@ from importlib.metadata import version
 from mcp import types
 from mcp.server import Server, ServerRequestContext
 
-from big_brain.core.modules import Core
-from big_brain.core.tools import Outcome, RequestContext, ToolRegistry
+from lukora.core.modules import Core
+from lukora.core.tools import Outcome, RequestContext, ToolRegistry
 
 
 def make_server(core: Core) -> Server[ToolRegistry]:
@@ -60,8 +60,8 @@ def make_server(core: Core) -> Server[ToolRegistry]:
         )
 
     server = Server(
-        "big-brain",
-        version=version("big-brain"),
+        "lukora",
+        version=version("lukora"),
         lifespan=lifespan,
         on_list_tools=list_tools,
         on_call_tool=call_tool,

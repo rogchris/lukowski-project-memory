@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from big_brain.core.tools import Payload
+from lukora.core.tools import Payload
 
 from .imap import MAX_UID
 

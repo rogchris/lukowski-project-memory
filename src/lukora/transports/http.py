@@ -11,9 +11,9 @@ from starlette.routing import Route
 from starlette.types import ASGIApp, Receive, Scope, Send
 from uvicorn import Config, Server
 
-from big_brain.config import ConfigurationError, Settings
-from big_brain.core.modules import Core, Module
-from big_brain.security.runtime import Security
+from lukora.config import ConfigurationError, Settings
+from lukora.core.modules import Core, Module
+from lukora.security.runtime import Security
 
 from .mcp import make_server
 

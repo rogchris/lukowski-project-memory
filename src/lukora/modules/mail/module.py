@@ -8,10 +8,10 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from big_brain.config import ConfigurationError
-from big_brain.core.modules import Module
-from big_brain.core.tools import Tool
-from big_brain.security.files import read_json, read_private
+from lukora.config import ConfigurationError
+from lukora.core.modules import Module
+from lukora.core.tools import Tool
+from lukora.security.files import read_json, read_private
 
 from . import models
 from .imap import ImapBackend

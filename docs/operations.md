@@ -3,11 +3,11 @@
 ## Local Compose
 
 The defaults require no .env file. Copy .env.example to .env to change
-BRAIN_PORT to a free port between 1024 and 65535. Recreate the service and
-use that port in the URL. Export BRAIN_PORT in the host shell as well when
+LUKORA_PORT to a free port between 1024 and 65535. Recreate the service and
+use that port in the URL. Export LUKORA_PORT in the host shell as well when
 running the smoke script. The port is part of the token audience.
 
-The launcher in src/big_brain/local.py generates an RSA key in tmpfs on each
+The launcher in src/lukora/local.py generates an RSA key in tmpfs on each
 start and uses a reserved issuer identifier. Docker publishes only on IPv4
 loopback. The server listens on the container interface so keep the Compose
 network private. Do not expose this setup to the internet or share Docker access.
@@ -30,12 +30,12 @@ The memory volume holds plaintext data under /data. Protect the host and backups
 Use Python 3.12.16 with FTS5 and uv 0.13.12. This mode requires your own
 token issuer and is separate from the local launcher. Use private directories
 (mode 0700) and regular files (0600) owned by the service account. Set
-BIG_BRAIN_ENABLED_MODULES to `["knowledge"]`, BIG_BRAIN_KNOWLEDGE_DIR to an
-absolute directory and BIG_BRAIN_SECURITY_FILE to an absolute security.json path.
-Run `uv run --locked big-brain --http`. Default HTTP is 127.0.0.1 on port 8765.
-BIG_BRAIN_HTTP_HOST accepts numeric loopback only. BIG_BRAIN_HTTP_PORT sets
-the port. For a trusted TLS proxy set both BIG_BRAIN_HTTP_SOCKET to a protected
-absolute .sock path and BIG_BRAIN_RESOURCE_URL to the exact HTTPS URL ending
+LUKORA_ENABLED_MODULES to `["knowledge"]`, LUKORA_KNOWLEDGE_DIR to an
+absolute directory and LUKORA_SECURITY_FILE to an absolute security.json path.
+Run `uv run --locked lukora --http`. Default HTTP is 127.0.0.1 on port 8765.
+LUKORA_HTTP_HOST accepts numeric loopback only. LUKORA_HTTP_PORT sets
+the port. For a trusted TLS proxy set both LUKORA_HTTP_SOCKET to a protected
+absolute .sock path and LUKORA_RESOURCE_URL to the exact HTTPS URL ending
 in /mcp. Preserve Host and Origin. Never publish the socket.
 
 Example security.json with paths relative to its directory
@@ -70,7 +70,7 @@ Example grants.json for a client with knowledge.read
 ```
 
 For writes add knowledge_add in both tools and objects and issue knowledge.write.
-For IMAP add mail to the enabled list and set BIG_BRAIN_MAIL_FILE to a private
+For IMAP add mail to the enabled list and set LUKORA_MAIL_FILE to a private
 JSON file like the following. Supply a separate password file and a random
 32-byte cursor key. Use an account with minimum rights. TLS uses port 993.
 
@@ -109,7 +109,7 @@ export COMPOSE_PROJECT_NAME=brain-recovery
 docker compose build
 python examples/volume.py restore ../memory.tar
 docker compose up --wait
-docker compose exec -T brain python -m big_brain.local token reader
+docker compose exec -T brain python -m lukora.local token reader
 ```
 
 The archive contains the full data volume including the audit key, database,
@@ -123,7 +123,7 @@ not authenticate a backup. Verify a separately protected checksum before use.
 
 Compare a known entry and a search result, check the project grant, renew
 credentials and confirm the same retry receipt. If you ran the demo, use
-`docker compose exec -T brain python -m big_brain.demo review`.
+`docker compose exec -T brain python -m lukora.demo review`.
 Stop the recovery instance with `docker compose down`, unset COMPOSE_PROJECT_NAME
 and start the original service only after deciding which copy is authoritative.
 Never allow two services to write the same volume. For disposable tests run

@@ -19,9 +19,9 @@ from starlette.responses import Response
 from starlette.routing import Router
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from big_brain.config import ConfigurationError
-from big_brain.core.tools import Outcome, RequestContext
-from big_brain.logging import Event
+from lukora.config import ConfigurationError
+from lukora.core.tools import Outcome, RequestContext
+from lukora.logging import Event
 
 from .audit import AuditLog
 from .files import read_json, read_private

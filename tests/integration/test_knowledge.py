@@ -11,9 +11,9 @@ from mcp.client.streamable_http import streamable_http_client
 from test_security import ORIGIN, RESOURCE, SyntheticIssuer
 from test_streamable_http import lifespan
 
-from big_brain.config import ConfigurationError, Settings
-from big_brain.core.tools import Outcome, ToolFailure
-from big_brain.modules.knowledge.module import (
+from lukora.config import ConfigurationError, Settings
+from lukora.core.tools import Outcome, ToolFailure
+from lukora.modules.knowledge.module import (
     KNOWLEDGE_SCOPES,
     AddInput,
     ContextInput,
@@ -22,8 +22,8 @@ from big_brain.modules.knowledge.module import (
     Store,
     make_knowledge_module,
 )
-from big_brain.security.runtime import Security, request_origin
-from big_brain.transports.http import make_http_app
+from lukora.security.runtime import Security, request_origin
+from lukora.transports.http import make_http_app
 
 NOTE = {
     "project": "demo",

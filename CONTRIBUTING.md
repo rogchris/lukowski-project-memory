@@ -17,7 +17,7 @@ Tests block network access. Use temporary files, synthetic issuers and fake
 mail peers. Run the README smoke test for transport or packaging changes.
 The CI workflow also audits dependencies and scans Git history.
 
-Start in src/big_brain/modules/knowledge/module.py for storage, core/tools.py
+Start in src/lukora/modules/knowledge/module.py for storage, core/tools.py
 for validation and dispatch, security/ for grants, tokens and audit, and
 transports/ for HTTP and MCP. For a new tool define input and output types,
 register the handler and scope, and test both allowed and denied calls.
@@ -39,7 +39,7 @@ them up on exit. Never use production credentials or volumes for development.
 
 ## Questions, reports and proposals
 
-Use [Discussions](https://github.com/rogchris/big-brain/discussions) Q&A for
+Use [Discussions](https://github.com/lukora-dev/lukora/discussions) Q&A for
 setup questions, Ideas for a concrete use case, General for project feedback,
 and Show and tell for a workflow you have tried. Search first and include
 versions and synthetic examples. Use the issue forms for reproducible bugs

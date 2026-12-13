@@ -6,7 +6,7 @@ import stat
 from pathlib import Path
 from typing import Any
 
-from big_brain.config import ConfigurationError
+from lukora.config import ConfigurationError
 
 
 def read_private(path: Path, limit: int) -> bytes:

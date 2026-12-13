@@ -6,8 +6,8 @@ from typing import Annotated
 
 from pydantic import Field
 
-from big_brain.core.modules import Module
-from big_brain.core.tools import Payload, Tool
+from lukora.core.modules import Module
+from lukora.core.tools import Payload, Tool
 
 type Operand = Annotated[int, Field(ge=-1000, le=1000)]
 

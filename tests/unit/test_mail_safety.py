@@ -8,15 +8,15 @@ from email.message import EmailMessage
 
 import pytest
 
-from big_brain.modules.mail import cursors
-from big_brain.modules.mail.content import (
+from lukora.modules.mail import cursors
+from lukora.modules.mail.content import (
     UnsupportedAttachment,
     attachment_text,
     body_text,
     parse,
 )
-from big_brain.modules.mail.cursors import Cursors, InvalidCursor
-from big_brain.modules.mail.imap import ImapBackend, MailLimit, Session
+from lukora.modules.mail.cursors import Cursors, InvalidCursor
+from lukora.modules.mail.imap import ImapBackend, MailLimit, Session
 
 
 def test_mime_depth_and_part_count_are_bounded() -> None:

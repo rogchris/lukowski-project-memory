@@ -15,9 +15,9 @@ from uuid import uuid4
 
 from pydantic import Field, StringConstraints
 
-from big_brain.config import ConfigurationError
-from big_brain.core.modules import Module
-from big_brain.core.tools import Outcome, Payload, Tool, ToolFailure
+from lukora.config import ConfigurationError
+from lukora.core.modules import Module
+from lukora.core.tools import Outcome, Payload, Tool, ToolFailure
 
 _MAX_DATABASE_BYTES = 1024**3
 

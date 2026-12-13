@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 import jwt
 from jwt.algorithms import RSAAlgorithm
 
-from big_brain.config import ConfigurationError
+from lukora.config import ConfigurationError
 
 from .files import read_json
 

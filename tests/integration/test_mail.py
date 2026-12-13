@@ -22,16 +22,16 @@ from mcp.client.streamable_http import streamable_http_client
 from test_security import RESOURCE, SyntheticIssuer
 from test_streamable_http import lifespan
 
-from big_brain.config import Settings
-from big_brain.modules.mail.imap import (
+from lukora.config import Settings
+from lukora.modules.mail.imap import (
     PORT,
     BoundedIMAP,
     ImapBackend,
     mailbox_arg,
 )
-from big_brain.modules.mail.module import MAIL_SCOPES, make_mail_module
-from big_brain.security.runtime import request_actor, request_objects
-from big_brain.transports.http import make_http_app
+from lukora.modules.mail.module import MAIL_SCOPES, make_mail_module
+from lukora.security.runtime import request_actor, request_objects
+from lukora.transports.http import make_http_app
 
 _MESSAGE = {"folder": "inbox", "uidvalidity": 41, "uid": 12}
 

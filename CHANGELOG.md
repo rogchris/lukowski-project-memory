@@ -11,3 +11,8 @@
 - Local Compose setup, smoke example and online SQLite snapshot utility.
 
 No stable release has been published.
+
+## Preview naming
+
+The preview uses the Lukora package, command and MCP server identity. See the
+[upgrade notes](docs/rebranding.md) for private preview users.

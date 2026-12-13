@@ -9,7 +9,7 @@ import stat
 from datetime import UTC, datetime
 from pathlib import Path
 
-from big_brain.logging import Event
+from lukora.logging import Event
 
 from .tokens import Principal
 

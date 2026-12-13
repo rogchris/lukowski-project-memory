@@ -5,10 +5,10 @@ from dataclasses import dataclass
 import pytest
 from uvicorn import Config
 
-from big_brain import __main__ as cli
-from big_brain.config import ConfigurationError, Settings, load_settings
-from big_brain.logging import Event
-from big_brain.transports import http
+from lukora import __main__ as cli
+from lukora.config import ConfigurationError, Settings, load_settings
+from lukora.logging import Event
+from lukora.transports import http
 
 
 @pytest.mark.parametrize(
@@ -16,21 +16,21 @@ from big_brain.transports import http
 )
 def test_non_numeric_loopback_or_unsafe_bind_is_rejected(host: str) -> None:
     with pytest.raises(ConfigurationError, match="Invalid hub setting"):
-        load_settings({"BIG_BRAIN_HTTP_HOST": host})
+        load_settings({"LUKORA_HTTP_HOST": host})
 
 
 @pytest.mark.parametrize("port", ["0", "65536", "-1", "8765 ", "８７６５"])
 def test_invalid_listener_port_is_rejected(port: str) -> None:
     with pytest.raises(ConfigurationError):
-        load_settings({"BIG_BRAIN_HTTP_PORT": port})
+        load_settings({"LUKORA_HTTP_PORT": port})
 
 
 def test_module_configuration_is_explicit_and_unique() -> None:
-    source = {"BIG_BRAIN_ENABLED_MODULES": '["synthetic"]'}
+    source = {"LUKORA_ENABLED_MODULES": '["synthetic"]'}
     assert load_settings(source, available_modules={"synthetic"}).enabled_modules == ("synthetic",)
     with pytest.raises(ConfigurationError, match="Duplicate enabled module"):
         load_settings(
-            {"BIG_BRAIN_ENABLED_MODULES": '["synthetic","synthetic"]'},
+            {"LUKORA_ENABLED_MODULES": '["synthetic","synthetic"]'},
             available_modules={"synthetic"},
         )
 
@@ -54,7 +54,7 @@ def test_http_runner_uses_only_validated_loopback(
 
     monkeypatch.setattr(http, "Server", FakeServer)
     monkeypatch.setattr(http, "make_http_app", lambda *_: object())
-    settings = load_settings({"BIG_BRAIN_HTTP_HOST": host, "BIG_BRAIN_HTTP_PORT": "12345"})
+    settings = load_settings({"LUKORA_HTTP_HOST": host, "LUKORA_HTTP_PORT": "12345"})
     asyncio.run(http.serve_http([], settings, {}))
 
 

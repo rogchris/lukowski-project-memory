@@ -20,7 +20,7 @@ No exploit testing was performed.
 | [CVE-2025-69720](https://security-tracker.debian.org/tracker/CVE-2025-69720) | ncurses terminal handling. No interactive terminal UI in the server. | Alpine ncurses packages reviewed separately by scanner. |
 | [CVE-2026-119373](https://security-tracker.debian.org/tracker/CVE-2026-119373) | FTS5 is active. The affected detail=none prefix path differs from our default full-detail table and quoted literal search. | SQLite newer than the upstream 3.54.0 fix. |
 | [CVE-2026-119374](https://security-tracker.debian.org/tracker/CVE-2026-119374) | FTS5 index corruption and FTS secure delete. The API does not import indexes or enable the FTS secure-delete option. Restored files remain a trust boundary. | SQLite 3.54.1. Accept trusted archives only. |
-| [CVE-2026-119379](https://security-tracker.debian.org/tracker/CVE-2026-119379) | Session changeset application. No changeset API or import worker in BIG BRAIN. | SQLite 3.54.1. |
+| [CVE-2026-119379](https://security-tracker.debian.org/tracker/CVE-2026-119379) | Session changeset application. No changeset API or import worker in Lukora. | SQLite 3.54.1. |
 | [CVE-2026-16742](https://security-tracker.debian.org/tracker/CVE-2026-16742) | systemd-homed record handling. No home service or systemd login flow. | Debian systemd packages removed. |
 | [CVE-2026-54369](https://security-tracker.debian.org/tracker/CVE-2026-54369) | ACL handling on filesystem paths. The server uses private files and no ACL administration. | Debian libacl package removed. |
 | [CVE-2026-76642](https://security-tracker.debian.org/tracker/CVE-2026-76642) | util-linux mount helper error handling. No mount commands in server. | No Debian mount tooling. Compose drops all capabilities. |

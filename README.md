@@ -1,15 +1,15 @@
-<img src="docs/assets/logo.svg" width="82" alt="BIG BRAIN logo">
+<img src="docs/assets/logo.svg" width="82" alt="Lukora logo">
 
-# BIG BRAIN
+# Lukora
 
 **Shared project memory for AI agents.**
 
 Your agents change. Your project knowledge stays.
 
-[![CI](https://github.com/rogchris/big-brain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rogchris/big-brain/actions/workflows/ci.yml)
+[![CI](https://github.com/lukora-dev/lukora/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lukora-dev/lukora/actions/workflows/ci.yml)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-354875)](pyproject.toml)
 
-BIG BRAIN is a self-hosted MCP server for developers who switch between agents.
+Lukora is a product by Lukowski. It is a self-hosted MCP server for developers who switch between agents.
 A planner records why exports use UTC. Tomorrow a reviewer can check that decision
 without receiving the original chat or permission to write. SQLite stores the notes
 and searches them locally. No embedding service, model account or separate database is required.
@@ -21,15 +21,15 @@ and searches them locally. No embedding service, model account or separate datab
 Use Docker with Linux containers and Compose v2 or later with
 `--wait` support. The first build downloads dependencies. Port 8765 must be free.
 
-Install from this repository. The PyPI project named `big-brain` is unrelated.
+Install from a checkout. The preview uses a source build.
 
 ```sh
-git clone https://github.com/rogchris/big-brain.git
-cd big-brain
+git clone https://github.com/lukora-dev/lukora.git
+cd lukora
 docker compose up --build --wait
-docker compose exec -T brain python -m big_brain.demo plan
+docker compose exec -T brain python -m lukora.demo plan
 docker compose up --force-recreate --wait
-docker compose exec -T brain python -m big_brain.demo review
+docker compose exec -T brain python -m lukora.demo review
 ```
 
 Actual output from the two Python MCP clients
@@ -50,7 +50,7 @@ Use [two local model agents](docs/clients.md) to try a second example with infer
 Use Streamable HTTP at `http://127.0.0.1:8765/mcp`. For a read-only token run
 
 ```sh
-docker compose exec -T brain python -m big_brain.local token reader
+docker compose exec -T brain python -m lukora.local token reader
 ```
 
 Use the result privately as `Authorization: Bearer <token>`. Omit `reader` for

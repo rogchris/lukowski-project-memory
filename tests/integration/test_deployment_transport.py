@@ -7,9 +7,9 @@ import pytest
 from test_security import SCOPES, SyntheticIssuer
 from test_streamable_http import lifespan
 
-from big_brain.config import ConfigurationError, Settings, load_settings
-from big_brain.modules.synthetic import SYNTHETIC_MODULE
-from big_brain.transports.http import make_http_app
+from lukora.config import ConfigurationError, Settings, load_settings
+from lukora.modules.synthetic import SYNTHETIC_MODULE
+from lukora.transports.http import make_http_app
 
 _RESOURCE = "https://hub.example.invalid/mcp"
 _SOCKET = "/run/hub-socket/hub.sock"
@@ -32,8 +32,8 @@ def test_deployment_settings_reject_invalid_resource_pair(socket, resource) -> N
     env = {
         key: value
         for key, value in {
-            "BIG_BRAIN_HTTP_SOCKET": socket,
-            "BIG_BRAIN_RESOURCE_URL": resource,
+            "LUKORA_HTTP_SOCKET": socket,
+            "LUKORA_RESOURCE_URL": resource,
         }.items()
         if value is not None
     }

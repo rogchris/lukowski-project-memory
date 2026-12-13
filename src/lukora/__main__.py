@@ -7,13 +7,13 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from big_brain.config import ConfigurationError, load_settings
-from big_brain.logging import Event, configure_logging
-from big_brain.modules.knowledge.module import KNOWLEDGE_SCOPES, make_knowledge_module
-from big_brain.modules.mail.module import MAIL_SCOPES, make_mail_module
-from big_brain.modules.synthetic import SYNTHETIC_MODULE
-from big_brain.security.runtime import request_actor, request_objects, request_origin
-from big_brain.transports.http import serve_http
+from lukora.config import ConfigurationError, load_settings
+from lukora.logging import Event, configure_logging
+from lukora.modules.knowledge.module import KNOWLEDGE_SCOPES, make_knowledge_module
+from lukora.modules.mail.module import MAIL_SCOPES, make_mail_module
+from lukora.modules.synthetic import SYNTHETIC_MODULE
+from lukora.security.runtime import request_actor, request_objects, request_origin
+from lukora.transports.http import serve_http
 
 _logger = logging.getLogger(__name__)
 _MODULES = (SYNTHETIC_MODULE,)
