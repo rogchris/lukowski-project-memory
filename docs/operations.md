@@ -22,7 +22,7 @@ The memory volume holds plaintext data under /data. Protect the host and backups
 | UNKNOWN_TOOL | Check spelling, project, scope and grant. Denials can hide a tool. |
 | IDEMPOTENCY_CONFLICT | Restore the original payload for retries or choose a new key for a new entry. |
 | configuration_invalid | Check environment names, file modes, JSON and key lengths. Values are intentionally omitted from logs. |
-| Audit unavailable | Check free space and permissions. Stop and archive audit.jsonl privately before the 50 MiB limit. Preserve audit-key. |
+| Audit unavailable | Check free space and permissions. At audit_near_capacity (90%, once per process), stop and archive audit.jsonl privately before the 50 MiB limit. Preserve audit-key. |
 
 ## Operator-managed Linux service
 
@@ -92,3 +92,38 @@ with two separate private directories and a new target. Back up the audit key,
 audit trail and operator configuration separately. Restore into an empty,
 isolated volume with the service stopped. Never mix old WAL files with a
 snapshot. Verify integrity, expected entries and grants before switching over.
+
+## Cold volume rehearsal
+
+Use Python 3.12 and Docker Compose from the checkout root. The helper is
+for the stock Compose layout and trusted local operators. Put the archive
+outside the checkout on private encrypted storage. Keep every other writer
+stopped throughout the copy. Never restore an archive from an unknown source.
+Use a *new* project name and a directory you control.
+
+```sh
+docker compose stop
+python examples/volume.py backup ../memory.tar
+export COMPOSE_PROJECT_NAME=brain-recovery
+docker compose build
+python examples/volume.py restore ../memory.tar
+docker compose up --wait
+docker compose exec -T brain python -m big_brain.local token reader
+```
+
+The archive contains the full data volume including the audit key, database,
+audit log and any SQLite sidecars. It excludes tmpfs signing keys and host
+configuration. Preserve configuration separately. The helper checks required
+filenames, member types and private file permissions, refuses existing output
+files and rejects populated destinations. On Windows protect the directory
+with a private ACL. A failure can leave a partial archive or target. Keep the
+original and retry in a fresh directory or volume. Archive validation does
+not authenticate a backup. Verify a separately protected checksum before use.
+
+Compare a known entry and a search result, check the project grant, renew
+credentials and confirm the same retry receipt. If you ran the demo, use
+`docker compose exec -T brain python -m big_brain.demo review`.
+Stop the recovery instance with `docker compose down`, unset COMPOSE_PROJECT_NAME
+and start the original service only after deciding which copy is authoritative.
+Never allow two services to write the same volume. For disposable tests run
+`sh examples/restore-check.sh` with uv dependencies installed and a free port.

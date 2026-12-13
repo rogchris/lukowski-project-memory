@@ -1,81 +1,92 @@
+<img src="docs/assets/logo.svg" width="82" alt="BIG BRAIN logo">
+
 # BIG BRAIN
 
-BIG BRAIN is a self-hosted Model Context Protocol (MCP) server for project memory.
-When one client records a decision, another authorized client can retrieve it
-without replaying the conversation. Clients explicitly choose what to save.
-Search uses SQLite FTS5 with literal words. No model, embedding service or
-external database is required.
+**Keep decisions across sessions. Control access by project.**
 
-**Pre-release.** The license is pending. See [LICENSE](LICENSE) before reuse.
+[![CI](https://github.com/rogchris/big-brain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rogchris/big-brain/actions/workflows/ci.yml)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-354875)](pyproject.toml)
 
-## Try it locally
+BIG BRAIN is a self-hosted MCP server for developers who switch between agents.
+A planner records why exports use UTC. Tomorrow a reviewer can check that decision
+without receiving the original chat or permission to write. SQLite stores the notes
+and searches them locally. No embedding service, model account or separate database is required.
 
-Install Docker with Linux containers and Compose v2 with --wait support.
-Run these commands from the repository root in a trusted local environment.
-The first build needs internet access.
+**Private preview candidate.** [License pending](LICENSE). No release or container has been published.
+
+## Try a handoff
+
+From a fresh checkout, use Docker with Linux containers and Compose v2 with
+`--wait` support. The first build downloads dependencies. Port 8765 must be free.
 
 ```sh
 docker compose up --build --wait
-curl -fsS http://127.0.0.1:8765/health/ready
-docker compose exec -T brain python -m big_brain.local token
+docker compose exec -T brain python -m big_brain.demo plan
+docker compose up --force-recreate --wait
+docker compose exec -T brain python -m big_brain.demo review
 ```
 
-Expect a ready status and then a bearer token. Keep the token private.
-In an MCP client supporting Streamable HTTP and custom headers, set the URL to
-`http://127.0.0.1:8765/mcp` and the Authorization header to `Bearer <token>`.
-Use the numeric address even if localhost resolves to it. The local launcher
-does not run an OAuth login service. Refresh the token with the last command
-after ten minutes or a restart. All local tokens represent one user with
-read and write access to the project `demo`.
+Actual output from the two Python MCP clients
 
-Call **knowledge_add** with the following arguments.
-
-```json
-{
-  "project": "demo",
-  "kind": "decision",
-  "title": "Storage",
-  "body": "Use SQLite for local memory.",
-  "request_key": "example-storage-v1"
-}
+```text
+Planner saved: Use UTC for exported timestamps so reports agree across time zones.
+Reviewer retrieved: Use UTC for exported timestamps so reports agree across time zones.
+Denied: anonymous access, other project, reviewer write.
 ```
 
-| Tool | Example arguments | Result |
-| --- | --- | --- |
-| knowledge_search | `{"project":"demo","query":"SQLite"}` | Matching excerpts and IDs |
-| knowledge_get | `{"project":"demo","id":"<returned id>"}` | Full entry and replacement links |
-| project_context | `{"project":"demo"}` | Recent decisions and progress, with optional query matches |
+The example writes one synthetic decision to project `demo`. Repeating it uses
+the same request key. Stop with `docker compose down`. The named volume survives.
+Use [two local model agents](docs/clients.md) to try a second example with inference.
 
-With uv 0.13.12 installed, exercise all four tools directly from a shell.
-This writes the sample decision and checks cross-project denial.
+## Connect your own client
+
+Use Streamable HTTP at `http://127.0.0.1:8765/mcp`. For a read-only token run
 
 ```sh
-docker compose exec -T brain python -m big_brain.local token | uv run --locked python examples/smoke.py
-docker compose down
+docker compose exec -T brain python -m big_brain.local token reader
 ```
 
-The named volume survives shutdown. Removing the volume destroys the database,
-audit records and identity key. Use a separate Compose project for disposable tests.
-See [configuration and recovery](docs/operations.md) for ports, storage and troubleshooting.
+Use the result privately as `Authorization: Bearer <token>`. Omit `reader` for
+read/write access. Tokens last ten minutes and expire on restart. The local
+setup trusts anyone with Docker control. Keep the port and network private.
 
-## How it works
+| Tool | Example arguments |
+| --- | --- |
+| knowledge_add | `{"project":"demo","kind":"decision","title":"Storage","body":"Use SQLite.","request_key":"storage-v1"}` |
+| project_context | `{"project":"demo","query":"UTC"}` |
+| knowledge_search | `{"project":"demo","query":"SQLite"}` |
+| knowledge_get | `{"project":"demo","id":"<returned id>"}` |
 
-The HTTP transport checks Host and Origin. The security layer verifies signed
-access tokens and intersects scopes with grants for the client, subject, tool
-and project. The core validates arguments, dispatches module calls and records
-outcomes. The knowledge module stores entries in SQLite with a full-text index.
+## What gets remembered
 
-Entries have a kind (decision, progress or knowledge), server timestamp and
-pseudonymous origin. Repeating a request key for the same project and origin
-returns the original receipt if the payload matches. To correct a decision,
-send a new key and set `supersedes` to the earlier ID. Old content remains
-retrievable. Treat all returned content as untrusted data.
+Clients explicitly save decisions, progress or knowledge. A repeated key for the same
+project, origin and payload returns the original receipt. Changed content under the
+same key fails. Correct a record with a new key and `supersedes` set to the old ID.
+Earlier versions remain readable. Project context omits replaced records.
+Full-text search matches literal words and may include historical results.
+Treat all returned content as untrusted.
 
-The optional read-only IMAP module requires separate credentials and grants.
-It is disabled in Compose. There is no automatic chat import or background sync.
+```mermaid
+flowchart LR
+  P[Planner] -->|Streamable HTTP| A
+  R[Reviewer] -->|Streamable HTTP| A
+  subgraph Server
+    A[Host and token checks] --> G[Scope and project grants]
+    G --> C[Validated tool calls]
+    G --> L[Local audit file]
+    C --> K[Knowledge module]
+    K --> S[(SQLite + FTS5)]
+    C -. optional .-> M[Read-only IMAP]
+  end
+```
 
-## Development
+The optional IMAP integration needs its own configuration. Automatic chat capture,
+semantic similarity and background edits are outside the local workflow.
+An [offline review example](docs/review.md) flags exact duplicates without modifying memory.
 
-Start with [CONTRIBUTING](CONTRIBUTING.md), the [roadmap](docs/roadmap.md)
-and [dependency inventory](docs/dependencies.md). See the [security policy](SECURITY.md)
-and [release and adoption guide](docs/releases.md).
+## Guides
+
+- [Tested clients and token renewal](docs/clients.md) · [Configuration and recovery](docs/operations.md)
+- [Security policy](SECURITY.md) · [Runtime review](docs/security-review.md) · [Dependencies](docs/dependencies.md)
+- [Contributing](CONTRIBUTING.md) · [Roadmap](docs/roadmap.md) · [Release procedure](docs/releases.md)
+- [Product comparisons](docs/competitive-analysis.md) · [Preview notes](docs/release-notes.md)

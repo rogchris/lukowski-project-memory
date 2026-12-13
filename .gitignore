@@ -25,3 +25,4 @@ audit-key
 *.zip
 .idea/
 .vscode/
+*.tgz

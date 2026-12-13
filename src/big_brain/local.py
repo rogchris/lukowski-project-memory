@@ -16,6 +16,7 @@ from jwt.algorithms import RSAAlgorithm
 
 from big_brain.config import Settings
 from big_brain.modules.knowledge.module import KNOWLEDGE_SCOPES, make_knowledge_module
+from big_brain.security.files import read_private
 from big_brain.security.runtime import request_origin
 from big_brain.transports.http import make_http_app
 
@@ -24,38 +25,45 @@ DATA = Path("/data")
 ISSUER = "https://local.invalid"
 
 
+def issue_token(origin: str, reader: bool) -> str:
+    now = int(time.time())
+    claims = dict(
+        iss=ISSUER,
+        aud=origin + "/mcp",
+        sub="local",
+        client_id="reader" if reader else "local",
+        scope="knowledge.read" if reader else "knowledge.read knowledge.write",
+        jti=secrets.token_hex(16),
+        iat=now,
+        exp=now + 600,
+    )
+    return jwt.encode(
+        claims,
+        read_private(TEMP / "sign", 4096),
+        algorithm="RS256",
+        headers={"kid": "local", "typ": "at+jwt"},
+    )
+
+
 def main() -> None:
-    port = int(os.environ.get("BRAIN_PORT", "8765"))
+    raw = os.environ.get("BRAIN_PORT", "8765")
+    if not raw.isascii() or not raw.isdecimal() or len(raw) > 5 or not 1024 <= int(raw) <= 65535:
+        raise SystemExit("Set BRAIN_PORT to a numeric port between 1024 and 65535.")
+    port = int(raw)
     origin = f"http://127.0.0.1:{port}"
     if sys.argv[1:] == ["check"]:
         with urlopen(origin + "/health/ready", timeout=3) as response:
             assert response.status == 200
         return
-    if sys.argv[1:] == ["token"]:
-        now = int(time.time())
-        claims = dict(
-            iss=ISSUER,
-            aud=origin + "/mcp",
-            sub="local",
-            client_id="local",
-            scope="knowledge.read knowledge.write",
-            jti=secrets.token_hex(16),
-            iat=now,
-            exp=now + 600,
-        )
-        print(
-            jwt.encode(
-                claims,
-                (TEMP / "sign").read_bytes(),
-                algorithm="RS256",
-                headers={"kid": "local", "typ": "at+jwt"},
-            )
-        )
+    if sys.argv[1:] in (["token"], ["token", "reader"]):
+        print(issue_token(origin, sys.argv[-1] == "reader"))
         return
     if sys.argv[1:]:
         raise SystemExit("Expected check, token or no arguments")
     os.umask(0o077)
     TEMP.mkdir(mode=0o700, exist_ok=True)
+    if TEMP.is_symlink() or TEMP.stat().st_uid != os.getuid() or TEMP.stat().st_mode & 0o077:
+        raise SystemExit("Unsafe token directory. Recreate the container.")
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     (TEMP / "sign").write_bytes(
         key.private_bytes(
@@ -66,6 +74,7 @@ def main() -> None:
     )
     public = json.loads(RSAAlgorithm.to_jwk(key.public_key()))
     (TEMP / "jwks").write_text(json.dumps({"keys": [{**public, "kid": "local"}]}))
+    reads = [name for name, scope in KNOWLEDGE_SCOPES.items() if scope == "knowledge.read"]
     (TEMP / "grants").write_text(
         json.dumps(
             [
@@ -74,12 +83,20 @@ def main() -> None:
                     client_id="local",
                     tools=list(KNOWLEDGE_SCOPES),
                     objects={name: ["demo"] for name in KNOWLEDGE_SCOPES},
-                )
+                ),
+                dict(
+                    subject="local",
+                    client_id="reader",
+                    tools=reads,
+                    objects={name: ["demo"] for name in reads},
+                ),
             ]
         )
     )
     audit_key = DATA / "audit-key"
     if not audit_key.exists():
+        if (DATA / "knowledge.sqlite3").exists():
+            raise SystemExit("Restore the original audit-key before opening existing memory.")
         with audit_key.open("xb") as file:
             file.write(secrets.token_bytes(32))
     config = TEMP / "security.json"

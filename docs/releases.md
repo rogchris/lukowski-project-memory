@@ -34,3 +34,21 @@ describe breaking changes explicitly. Reserve patch releases for compatible fixe
 Develop reusable fixes in a separate upstream checkout with synthetic
 reproductions. No private branch push, automatic mirror, runtime link or
 deployment webhook is needed.
+
+## Preview preparation
+
+The manually triggered Preview build workflow rebuilds locally on the runner,
+scans the image and records the source archive checksum and image ID. It has
+read-only repository permissions. It cannot publish a package, tag or release.
+Use CI on the same commit for restore and authorization tests. Record the
+Docker and BuildKit versions, architecture, digest and scanner DB timestamp.
+The base manifests and Python dependency versions are pinned. Image metadata
+and build timestamps may vary. Byte-identical image digests are not guaranteed.
+
+For GHCR, first confirm package ownership and private visibility separately.
+Keep the source build as the default. After approval, a private package should
+be linked through the OCI source label, versioned by commit and pulled by
+digest. Verify a new private pull with read:packages and repeat the handoff
+before advertising it. Do not rely on repository visibility for package
+visibility. Do not publish images until redistribution requirements are clear.
+See [GitHub's container guide](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).

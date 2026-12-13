@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
@@ -65,16 +66,5 @@ jobs:
           uv run --locked --no-sync pip-audit --strict --no-deps --disable-pip \
             -r "$build_requirements"
 
-      - name: Check Compose installation and persistence
-        run: |
-          set -eo pipefail
-          trap 'docker compose down --volumes' EXIT
-          docker compose up --build --wait --wait-timeout 90
-          smoke() {
-            docker compose exec -T brain python -m big_brain.local token |
-              uv run --locked --no-sync python examples/smoke.py
-          }
-          first="$(smoke)"
-          docker compose up --force-recreate --wait --wait-timeout 90
-          second="$(smoke)"
-          test "$first" = "$second"
+      - name: Verify the Compose handoff and full volume restore
+        run: sh examples/restore-check.sh
