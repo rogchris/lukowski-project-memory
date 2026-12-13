@@ -52,3 +52,27 @@ digest. Verify a new private pull with read:packages and repeat the handoff
 before advertising it. Do not rely on repository visibility for package
 visibility. Do not publish images until redistribution requirements are clear.
 See [GitHub's container guide](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
+
+## 0.1.0 publication gate
+
+The package version is staged before release. Never tag the pending-license
+commit. The project name also needs explicit clearance. The similarly named
+PyPI distribution is unrelated. Do not upload this project there.
+
+After owner approval, commit the approved license, the package metadata,
+notices and final release notes, remove preview-only caveats that no longer
+apply and repeat all checks at the resulting SHA. Create an annotated tag
+only for the approved commit. Retest the public clone as an anonymous user.
+The manual Preview build never pushes.
+
+The separate Publish approved container workflow requires the exact v0.1.0
+tag ref, matching typed confirmation, an owner-set GHCR_APPROVED_SHA repository
+variable and the checksum of the unmodified Apache-2.0 text. Leave the variable
+unset until separate image permission, source availability, namespace and
+package visibility are confirmed. The job uses contents: read and packages:
+write through the temporary GITHUB_TOKEN. No personal token is required.
+It builds both Linux architectures and checks them before registry login.
+It publishes architecture tags and the 0.1.0 manifest without a latest tag.
+Remove the approval variable immediately after the authorized run. A partially
+failed push can leave architecture tags. Check the registry before retrying.
+Recheck the published digests, SBOMs and licenses for both platforms.

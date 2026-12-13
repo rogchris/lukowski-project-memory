@@ -5,23 +5,30 @@ import os
 import subprocess
 import tarfile
 from pathlib import Path
+from typing import BinaryIO
 
 REQUIRED = {"knowledge.sqlite3", "audit-key", "audit.jsonl"}
 ALLOWED = REQUIRED | {"knowledge.sqlite3-shm", "knowledge.sqlite3-wal"}
 
 
-def validate(path: Path) -> None:
+def validate(source: BinaryIO) -> None:
     seen = set()
-    with tarfile.open(path, "r:") as archive:
+    with tarfile.open(fileobj=source, mode="r:") as archive:
         for member in archive:
-            if member.name == "." and member.isdir():
+            if (
+                member.name == "."
+                and member.isdir()
+                and member.mode == 0o700
+                and member.uid == member.gid == 10001
+            ):
                 continue
             name = member.name.removeprefix("./")
             if (
                 not member.isfile()
                 or name not in ALLOWED
                 or name in seen
-                or member.mode & 0o7077
+                or member.mode != 0o600
+                or (name == "audit-key" and member.size != 32)
                 or member.uid != 10001
                 or member.gid != 10001
             ):
@@ -44,11 +51,13 @@ def main() -> None:
         os.umask(0o077)
         with args.archive.open("xb") as target:
             subprocess.run([*run, "cd /data && tar cf - ."], stdout=target, check=True)
-        validate(args.archive)
+        with args.archive.open("rb") as source:
+            validate(source)
         print("Snapshot complete. Protect it like the original volume.")
     else:
-        validate(args.archive)
         with args.archive.open("rb") as source:
+            validate(source)
+            source.seek(0)
             subprocess.run(
                 [
                     *run,

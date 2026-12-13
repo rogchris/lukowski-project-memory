@@ -232,6 +232,7 @@ def test_project_grants_metadata_and_retry_after_failed_outcome_audit(
             context = await client.call_tool("project_context", {"project": "demo"})
             entries = context.structured_content["entries"]
             assert len(entries) == 1
+            assert entries[0]["untrusted"] is True
             assert entries[0]["id"] == retry.structured_content["id"]
             assert retry.structured_content["created_at"].endswith("+00:00")
             assert len(retry.structured_content["origin"]) == 64

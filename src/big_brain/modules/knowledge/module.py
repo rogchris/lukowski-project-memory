@@ -19,6 +19,8 @@ from big_brain.config import ConfigurationError
 from big_brain.core.modules import Module
 from big_brain.core.tools import Outcome, Payload, Tool, ToolFailure
 
+_MAX_DATABASE_BYTES = 1024**3
+
 KNOWLEDGE_SCOPES = {
     "knowledge_add": "knowledge.write",
     "knowledge_search": "knowledge.read",
@@ -99,6 +101,7 @@ class Receipt(Payload):
 
 
 class Entry(Receipt):
+    untrusted: Literal[True] = True
     kind: Kind
     title: str
     excerpt: str
@@ -176,6 +179,10 @@ class Store:
         db = sqlite3.connect(f"{self.path.as_uri()}?mode=rw", uri=True, timeout=1.0)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
+        # SQLite applies this connection-local limit without truncating existing data.
+        page_size = db.execute("PRAGMA page_size").fetchone()[0]
+        limit = max(1, _MAX_DATABASE_BYTES // page_size)
+        db.execute(f"PRAGMA max_page_count = {limit}").fetchone()
         return db
 
     def add(self, data: AddInput, origin: str) -> Receipt:
@@ -311,7 +318,12 @@ def make_knowledge_module(directory: Path, *, origin: Callable[[], str | None]) 
         author = origin()
         if author is None:
             raise ToolFailure(Outcome.NOT_FOUND)
-        return await asyncio.to_thread(store.add, data, author)
+        try:
+            return await asyncio.to_thread(store.add, data, author)
+        except sqlite3.Error as error:
+            if getattr(error, "sqlite_errorcode", None) == sqlite3.SQLITE_FULL:
+                raise ToolFailure(Outcome.LIMIT_EXCEEDED) from None
+            raise
 
     async def search(data: SearchInput) -> Results:
         return await asyncio.to_thread(store.search, data)

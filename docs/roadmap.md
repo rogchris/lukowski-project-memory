@@ -1,23 +1,21 @@
 # Roadmap
 
-## Private candidate
+The first preview focuses on one handoff between a writer and a reader.
+The release scope is frozen. Only verification, documentation and fixes to
+existing behavior belong in this milestone.
 
-- Verify clean setup, restore and role separation after every material change.
-- Complete license approval and image redistribution review.
-- Confirm confidential reporting and main branch enforcement before inviting contributions.
+## Before distribution
 
-## First public preview, after approval
+- Clear naming, license and redistribution rights for each artifact.
+- Check installation from the exact tag, restoration and scoped token renewal.
+- Enable the reporting channel and enforce pull request checks.
 
-- Publish a reviewed source tag with installation and rollback instructions.
-- Collect reproducible reports about token renewal and client compatibility.
-- Test on a native ARM64 host and document one independent desktop MCP client.
+## Feedback wanted
 
-## Later, based on feedback
+- [Desktop clients](https://github.com/rogchris/big-brain/issues/5) — Can a new user retrieve context and renew a reader token safely?
+- [Native ARM64](https://github.com/rogchris/big-brain/issues/6) — Does the same handoff work on physical hardware?
+- [Discussions](https://github.com/rogchris/big-brain/discussions) — Which step in installation or recovery was unclear?
 
-- Evaluate project export with explicit permission and provenance.
-- Consider a more convenient local credential flow if manual renewal blocks real clients.
-- Evaluate broader duplicate suggestions against reviewed examples before expanding beyond exact matches.
-
-Use [Issues](https://github.com/rogchris/big-brain/issues) for reproducible work
-and [Discussions](https://github.com/rogchris/big-brain/discussions) for use cases.
-No dates or integrations are promised.
+Include client and operating system versions and synthetic reproduction steps.
+Exclude tokens, conversations and databases. Security concerns belong in the
+[private reporting process](../SECURITY.md). Future work depends on observed needs.

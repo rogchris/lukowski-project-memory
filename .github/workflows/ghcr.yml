@@ -1,0 +1,57 @@
+name: Publish approved container
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Type the approved tag v0.1.0"
+        required: true
+        type: string
+permissions: {}
+jobs:
+  publish:
+    if: >-
+      github.repository == 'rogchris/big-brain' &&
+      github.ref == 'refs/tags/v0.1.0' &&
+      inputs.confirmation == 'v0.1.0' &&
+      vars.GHCR_APPROVED_SHA == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Require approved license text and matching package version
+        run: |
+          echo 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  LICENSE' | sha256sum --check
+          python3 -c "import tomllib; assert tomllib.load(open('pyproject.toml','rb'))['project']['version']=='0.1.0'"
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1
+        with:
+          platforms: arm64
+          image: tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
+      - name: Build and check both images before login
+        run: |
+          set -euo pipefail
+          for arch in amd64 arm64; do
+            docker build --platform linux/$arch --pull -t "local-preview:$arch" .
+            docker save -o "$RUNNER_TEMP/$arch.tar" "local-preview:$arch"
+            docker run --rm -v "$RUNNER_TEMP/$arch.tar:/image.tar:ro" \
+              aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+              image --input /image.tar --scanners vuln,secret --exit-code 1
+          done
+      - name: Push checked images and create versioned manifest
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          image=ghcr.io/rogchris/big-brain
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          for arch in amd64 arm64; do
+            docker tag "local-preview:$arch" "$image:$GITHUB_SHA-$arch"
+            docker push --platform "linux/$arch" "$image:$GITHUB_SHA-$arch"
+          done
+          docker buildx imagetools create -t "$image:0.1.0" "$image:$GITHUB_SHA-amd64" "$image:$GITHUB_SHA-arm64"
+          docker buildx imagetools inspect "$image:0.1.0" >> "$GITHUB_STEP_SUMMARY"
