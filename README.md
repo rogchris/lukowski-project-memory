@@ -5,6 +5,7 @@
 **Persistent context. Controlled access.**
 
 [![CI](https://github.com/rogchris/lukowski-project-memory/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rogchris/lukowski-project-memory/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/lukowski-project-memory)](https://pypi.org/project/lukowski-project-memory/)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-354875)](pyproject.toml)
 
 Lukowski Project Memory is a product by Lukowski. It is a self-hosted MCP server for developers who switch between agents.
@@ -14,13 +15,26 @@ and searches them locally. No embedding service, model account or separate datab
 
 **Preview candidate · 0.1.0.** Licensed under [Apache 2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md).
 
-## Preview installation status
+## Install from PyPI on Linux
 
-The current Compose build is on security hold. For a source evaluation, use
-the [native setup](docs/operations.md#operator-managed-linux-service) only after
-verifying the [SQLite runtime and backup requirements](docs/operations.md#sqlite-security-and-backup-trust).
-The Docker handoff below remains a release qualification procedure while the
-container gate is open.
+The public preview was verified on Ubuntu 24.04 LTS x86-64 with
+[Astral CPython 3.12.16 build 20261211](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211).
+Use the verified Python binary and confirm that it loads SQLite 3.55.0 with
+FTS5 enabled. A different Python build can load a different SQLite library.
+See the [runtime and backup requirements](docs/operations.md#sqlite-security-and-backup-trust).
+
+```sh
+export LPM_PYTHON=/absolute/path/to/python/bin/python3
+"$LPM_PYTHON" -c 'import sqlite3; db=sqlite3.connect(":memory:"); print(sqlite3.sqlite_version, db.execute("select sqlite_source_id()").fetchone()[0]); db.execute("CREATE VIRTUAL TABLE probe USING fts5(body)")'
+"$LPM_PYTHON" -m venv .venv
+.venv/bin/python -m pip install lukowski-project-memory==0.1.0
+```
+
+[Configure the native service](docs/operations.md#operator-managed-linux-service)
+with a trusted issuer and project grants before running
+`.venv/bin/lukowski-project-memory --http`. Native Windows is currently
+unsupported. Container distribution remains on hold. The Docker handoff
+below is retained for release qualification.
 
 ## Try a handoff
 
