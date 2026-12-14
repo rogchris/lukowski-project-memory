@@ -149,3 +149,19 @@ For backups use a dedicated directory accessible only to the operator.
 Prevent concurrent edits to the archive and verify its checksum through a
 trusted channel. The helper validates the same open stream it restores.
 It cannot authenticate the creator or establish the safety of SQLite content.
+
+### SQLite security and backup trust
+
+Native installations use the SQLite library supplied by Python or its
+distribution. The Python wheel does not contain SQLite. Before opening an
+existing knowledge database, confirm the vendor has applied the
+[November 2026 FTS5 fix](https://sqlite.org/src/info/02e598c973). Check
+the linked runtime with the Python command below. Distribution backports
+can retain the same version string. Verify the patch with the distributor.
+
+```sh
+python -c 'import sqlite3; print(sqlite3.sqlite_version, sqlite3.connect(":memory:").execute("select sqlite_source_id()").fetchone()[0])'
+```
+
+Recover only from backups made by a trusted operator. Archive structure and
+integrity checks do not authenticate the provenance of the database.
