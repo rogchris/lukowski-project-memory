@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-apk info -v | LC_ALL=C sort
+apk --no-network --repositories-file /dev/null info -v | LC_ALL=C sort
 python - <<'PY'
 import hashlib
 import importlib.metadata

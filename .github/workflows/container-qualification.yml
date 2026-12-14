@@ -73,11 +73,11 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-r[0-9]+$ ]]
           [[ "$source_id" =~ ^[a-f0-9]{64}$ ]]
           docker run --rm --network none --read-only --entrypoint sh "$image" -ec '
-            test "$(apk info -v sqlite-libs)" = "sqlite-libs-$1"
+            apk --no-network --repositories-file /dev/null info -v | grep -Fx "sqlite-libs-$1"
             python -c "import sqlite3, sys; db=sqlite3.connect(\":memory:\"); source=db.execute(\"select sqlite_source_id()\").fetchone()[0]; assert sqlite3.sqlite_version_info >= (3,55,0); assert sqlite3.sqlite_version == sys.argv[1]; assert source.split()[-1] == sys.argv[2]; db.execute(\"create virtual table probe using fts5(body)\"); print(sqlite3.sqlite_version, source)" "${1%-r*}" "$2"
-            ldd "$(python -c "import _sqlite3; print(_sqlite3.__file__)")"
+            python -c "import sqlite3; db=sqlite3.connect(\":memory:\"); print(chr(10).join(sorted({line.split()[-1] for line in open(\"/proc/self/maps\") if \" /usr/lib/libsqlite3.so\" in line})))"
           ' sh "$version" "$source_id" | tee "$evidence/sqlite.txt"
-          grep -Eq 'libsqlite3\.so.* => /usr/lib/' "$evidence/sqlite.txt"
+          grep -Eq '^/usr/lib/libsqlite3\.so' "$evidence/sqlite.txt"
           git rev-parse HEAD > "$evidence/source-commit.txt"
           docker image inspect "$image" --format '{{.Id}}' > "$evidence/image-id.txt"
           docker run --rm -i --network none --read-only --entrypoint sh "$image" -s \

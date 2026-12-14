@@ -57,7 +57,7 @@ jobs:
           set -euo pipefail
           docker build --pull --no-cache -t lpm-security-watch .
           docker run --rm --network none --entrypoint /bin/sh lpm-security-watch -c '
-            apk info -v sqlite-libs
+            apk --no-network --repositories-file /dev/null info -v | grep "^sqlite-libs-"
             python -c "import sqlite3; print(sqlite3.sqlite_version, sqlite3.connect(\":memory:\").execute(\"select sqlite_source_id()\").fetchone()[0])"
           ' >> "$GITHUB_STEP_SUMMARY"
           docker save lpm-security-watch -o "$RUNNER_TEMP/lpm-watch.tar"
