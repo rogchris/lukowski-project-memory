@@ -25,7 +25,7 @@ DATA = Path("/data")
 ISSUER = "https://local.invalid"
 
 
-def issue_token(origin: str, reader: bool) -> str:
+def issue_token(origin: str, reader: bool, *, signing_key: Path | None = None) -> str:
     now = int(time.time())
     claims = dict(
         iss=ISSUER,
@@ -39,7 +39,7 @@ def issue_token(origin: str, reader: bool) -> str:
     )
     return jwt.encode(
         claims,
-        read_private(TEMP / "sign", 4096),
+        read_private(signing_key if signing_key is not None else TEMP / "sign", 4096),
         algorithm="RS256",
         headers={"kid": "local", "typ": "at+jwt"},
     )
@@ -62,12 +62,30 @@ def main() -> None:
         return
     if sys.argv[1:]:
         raise SystemExit("Expected check, token or no arguments")
+    config = prepare_local_security(DATA, TEMP)
+    settings = Settings(
+        http_port=port,
+        security_file=str(config),
+        enabled_modules=("knowledge",),
+        knowledge_dir=str(DATA),
+    )
+    module = make_knowledge_module(DATA, origin=request_origin)
+    app = make_http_app([module], settings, KNOWLEDGE_SCOPES)
+    # Docker forwards the published loopback port to the container interface.
+    uvicorn.run(app, host="0.0.0.0", port=port, proxy_headers=False, access_log=False, ws="none")
+
+
+def prepare_local_security(data: Path, security_dir: Path) -> Path:
     os.umask(0o077)
-    TEMP.mkdir(mode=0o700, exist_ok=True)
-    if TEMP.is_symlink() or TEMP.stat().st_uid != os.getuid() or TEMP.stat().st_mode & 0o077:
+    security_dir.mkdir(mode=0o700, exist_ok=True)
+    if (
+        security_dir.is_symlink()
+        or security_dir.stat().st_uid != os.getuid()
+        or security_dir.stat().st_mode & 0o077
+    ):
         raise SystemExit("Unsafe token directory. Recreate the container.")
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    (TEMP / "sign").write_bytes(
+    (security_dir / "sign").write_bytes(
         key.private_bytes(
             serialization.Encoding.PEM,
             serialization.PrivateFormat.PKCS8,
@@ -75,9 +93,9 @@ def main() -> None:
         )
     )
     public = json.loads(RSAAlgorithm.to_jwk(key.public_key()))
-    (TEMP / "jwks").write_text(json.dumps({"keys": [{**public, "kid": "local"}]}))
+    (security_dir / "jwks").write_text(json.dumps({"keys": [{**public, "kid": "local"}]}))
     reads = [name for name, scope in KNOWLEDGE_SCOPES.items() if scope == "knowledge.read"]
-    (TEMP / "grants").write_text(
+    (security_dir / "grants").write_text(
         json.dumps(
             [
                 dict(
@@ -95,13 +113,13 @@ def main() -> None:
             ]
         )
     )
-    audit_key = DATA / "audit-key"
+    audit_key = data / "audit-key"
     if not audit_key.exists():
-        if (DATA / "knowledge.sqlite3").exists():
+        if (data / "knowledge.sqlite3").exists():
             raise SystemExit("Restore the original audit-key before opening existing memory.")
         with audit_key.open("xb") as file:
             file.write(secrets.token_bytes(32))
-    config = TEMP / "security.json"
+    config = security_dir / "security.json"
     config.write_text(
         json.dumps(
             dict(
@@ -109,20 +127,11 @@ def main() -> None:
                 jwks_file="jwks",
                 grants_file="grants",
                 audit_key_file=str(audit_key),
-                audit_file=str(DATA / "audit.jsonl"),
+                audit_file=str(data / "audit.jsonl"),
             )
         )
     )
-    settings = Settings(
-        http_port=port,
-        security_file=str(config),
-        enabled_modules=("knowledge",),
-        knowledge_dir=str(DATA),
-    )
-    module = make_knowledge_module(DATA, origin=request_origin)
-    app = make_http_app([module], settings, KNOWLEDGE_SCOPES)
-    # Docker forwards the published loopback port to the container interface.
-    uvicorn.run(app, host="0.0.0.0", port=port, proxy_headers=False, access_log=False, ws="none")
+    return config
 
 
 if __name__ == "__main__":

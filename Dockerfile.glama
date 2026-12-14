@@ -1,0 +1,28 @@
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS base
+FROM ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 AS uv
+
+FROM base AS python-amd64
+ADD --checksum=sha256:93a39000a6a5ac77a60562e7f60b605c4cc6d70c8b1b2136315071165142c6da https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.12.16%2B20261211-x86_64-unknown-linux-musl-install_only_stripped.tar.gz /tmp/python.tar.gz
+
+FROM base AS python-arm64
+ADD --checksum=sha256:98913ac286a90f56c6523e29ac42799d143afee4251d4c090f60fe47c133e456 https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.12.16%2B20261211-aarch64-unknown-linux-musl-install_only_stripped.tar.gz /tmp/python.tar.gz
+
+FROM python-${TARGETARCH} AS build
+COPY --from=uv /uv /usr/local/bin/uv
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy UV_NO_CACHE=1
+WORKDIR /build
+COPY pyproject.toml uv.lock README.md LICENSE NOTICE THIRD_PARTY_NOTICES.md ./
+COPY src/ src/
+RUN mkdir -p /opt/python && tar -xzf /tmp/python.tar.gz -C /opt/python --strip-components=1 \
+    && uv sync --locked --no-default-groups --no-editable --python /opt/python/bin/python3 \
+    && rm -rf /opt/python/lib/python3.12/site-packages/* /opt/python/lib/python3.12/ensurepip \
+    && rm -f /opt/python/bin/pip /opt/python/bin/pip3 /opt/python/bin/pip3.12
+
+FROM base AS runtime
+ENV PATH="/opt/venv/bin:${PATH}" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+COPY --from=build /opt/python /opt/python
+COPY --from=build /opt/venv /opt/venv
+COPY LICENSE NOTICE THIRD_PARTY_NOTICES.md /usr/share/doc/lukowski-project-memory/
+USER 10001:10001
+RUN python -c "from lukowski_project_memory.transports.glama import _check_runtime; _check_runtime()"
+CMD ["/opt/venv/bin/lukowski-project-memory", "--glama"]

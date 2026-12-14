@@ -22,6 +22,10 @@ _TOOL_SCOPES = {"synthetic_add": "synthetic.add.read", **MAIL_SCOPES, **KNOWLEDG
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = tuple(sys.argv[1:] if argv is None else argv)
+    if args == ("--glama",):
+        from lukowski_project_memory.transports.glama import main as serve_glama
+
+        return serve_glama()
     try:
         if args not in ((), ("--http",)):
             raise ConfigurationError("Invalid transport option.")
