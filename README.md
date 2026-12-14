@@ -8,6 +8,10 @@
 [![PyPI](https://img.shields.io/pypi/v/lukowski-project-memory)](https://pypi.org/project/lukowski-project-memory/)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-354875)](pyproject.toml)
 [![Lukowski Project Memory MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/rogchris/lukowski-project-memory/badges/score.svg)](https://glama.ai/mcp/servers/rogchris/lukowski-project-memory)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![GHCR: experimental](https://img.shields.io/badge/GHCR-experimental-orange)](https://github.com/rogchris/lukowski-project-memory/releases/tag/container-v0.1.0-experimental.1)
+[![Experimental container: Cosign signed](https://img.shields.io/badge/Experimental%20container-Cosign%20signed-blue)](https://github.com/rogchris/lukowski-project-memory/releases/tag/container-v0.1.0-experimental.1)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 Lukowski Project Memory is a product by Lukowski. It is a self-hosted MCP server for developers who switch between agents.
 A planner records why exports use UTC. Tomorrow a reviewer can check that decision
