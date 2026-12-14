@@ -13,6 +13,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.12.16,<3.13"
 dependencies = [
+    "anyio==4.16.0",
     "jsonschema==4.26.0",
     "mcp==2.3.0",
     "pydantic==2.14.4",
