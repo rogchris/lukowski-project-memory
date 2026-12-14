@@ -11,6 +11,12 @@ repo="$GITHUB_REPOSITORY"
 existing="$(gh pr list --repo "$repo" --head "$branch" --state all --json number --jq '.[0].number // empty')"
 if [[ -n "$existing" ]]; then
   echo "PR #$existing already covers $version."
+  state="$(gh pr view "$existing" --repo "$repo" --json state --jq .state)"
+  runs="$(gh run list --repo "$repo" --workflow container-qualification.yml --branch "$branch" \
+    --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+  if [[ "$state" == OPEN && -z "$runs" ]]; then
+    gh workflow run container-qualification.yml --repo "$repo" --ref "$branch"
+  fi
   exit 0
 fi
 
