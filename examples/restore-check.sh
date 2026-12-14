@@ -8,12 +8,22 @@ second="$first-restore"
 cleanup() {
   docker compose -p "$first" down -v
   docker compose -p "$second" down -v
-  rm -f "$work/memory.tar" "$work/refusal"
+  rm -f "$work/memory.tar" "$work/refusal" "$work/qualification.yaml"
   rmdir "$work"
 }
 trap cleanup EXIT
 export COMPOSE_PROJECT_NAME="$first"
-docker compose up --build --wait
+if [ -n "${LPM_QUALIFIED_IMAGE:-}" ]; then
+  cat > "$work/qualification.yaml" <<'YAML'
+services:
+  brain:
+    image: "${LPM_QUALIFIED_IMAGE}"
+YAML
+  export COMPOSE_FILE="compose.yaml:$work/qualification.yaml"
+  docker compose up --no-build --wait
+else
+  docker compose up --build --wait
+fi
 docker compose exec -T brain python -m lukowski_project_memory.demo plan
 smoke() {
   docker compose exec -T brain python -m lukowski_project_memory.local token |
@@ -23,7 +33,7 @@ before=$(smoke)
 docker compose stop
 python3 examples/volume.py backup "$work/memory.tar"
 export COMPOSE_PROJECT_NAME="$second"
-docker compose build
+if [ -z "${LPM_QUALIFIED_IMAGE:-}" ]; then docker compose build; fi
 python3 examples/volume.py restore "$work/memory.tar"
 docker compose up --wait
 docker compose exec -T brain python -m lukowski_project_memory.demo review

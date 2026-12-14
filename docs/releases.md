@@ -65,17 +65,10 @@ apply and repeat all checks at the resulting SHA. Create an annotated tag
 only for the approved commit. Retest the public clone as an anonymous user.
 The manual Preview build never pushes.
 
-The separate Publish approved container workflow requires the exact v0.1.0
-tag ref, matching typed confirmation, an owner-set GHCR_APPROVED_SHA repository
-variable and the checksum of the unmodified Apache-2.0 text. Leave the variable
-unset until separate image permission, source availability, namespace and
-package visibility are confirmed. The job uses contents: read and packages:
-write through the temporary GITHUB_TOKEN. No personal token is required.
-It builds both Linux architectures and checks them before registry login.
-It publishes architecture tags and the 0.1.0 manifest without a latest tag.
-Remove the approval variable immediately after the authorized run. A partially
-failed push can leave architecture tags. Check the registry before retrying.
-Recheck the published digests, SBOMs and licenses for both platforms.
+Container publishing uses a separate approved container tag and the exact
+native qualification artifacts. The [container release runbook](container-qualification.md#release-without-changing-the-source-tag)
+defines the evidence and corresponding-source gate. GHCR remains disabled
+until explicit approval and closure of both the security and license gates.
 
 ## Source-only public preview
 
@@ -108,18 +101,6 @@ Before making source public:
 
 ## Container security watch
 
-After review and merge to main, the Container security watch runs daily at
-05:23 UTC and can also run manually. It checks Alpine's official v3.25 index
-for both architectures, records the installed package and loaded SQLite source
-ID in each rebuilt image, and scans both local images with Trivy for
-vulnerabilities and secrets. A change from the known Stable package baseline
-fails that check to surface a review signal. The scanner still runs. This
-signal needs an Alpine patch review because a package change alone cannot
-verify a backport. A green run cannot clear the known FTS5 release gate.
-After merge, confirm that both architecture jobs run and inspect the first
-scheduled execution.
-
-The container gate requires a documented vendor fix in the embedded package on
-both architectures, clean or adjudicated scan results, MCP handoff and backup
-and restore evidence, and reviewed licenses, sources, SBOMs and digests.
-Registry publication still requires separate owner approval.
+The watch scans both Alpine builds daily at 05:23 UTC. The
+[Stable update procedure](container-qualification.md#automatic-stable-update)
+describes the automatic draft PR and both-platform requalification.
