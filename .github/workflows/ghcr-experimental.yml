@@ -20,7 +20,8 @@ jobs:
     timeout-minutes: 25
     environment: ghcr-experimental
     permissions:
-      contents: read
+      # GitHub requires push access to read private draft release assets.
+      contents: write
       packages: write
       id-token: write
     steps:
