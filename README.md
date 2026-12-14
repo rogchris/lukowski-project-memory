@@ -14,6 +14,14 @@ and searches them locally. No embedding service, model account or separate datab
 
 **Preview candidate · 0.1.0.** Licensed under [Apache 2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md).
 
+## Preview installation status
+
+The current Compose build is on security hold. For a source evaluation, use
+the [native setup](docs/operations.md#operator-managed-linux-service) only after
+verifying the [SQLite runtime and backup requirements](docs/operations.md#sqlite-security-and-backup-trust).
+The Docker handoff below remains a release qualification procedure while the
+container gate is open.
+
 ## Try a handoff
 
 Use Docker with Linux containers and Compose v2 or later with

@@ -27,3 +27,9 @@ PowerShell quickstart and disk planning guidance where they affect adoption.
 Track work in the
 [release milestones](https://github.com/rogchris/lukowski-project-memory/milestones).
 Schedule further changes when concrete reports establish a need.
+
+## Architecture backlog · unscheduled
+
+Revisit a single-backend move to PostgreSQL only when one of the triggers in
+[ADR 0001](adr/0001-preview-storage-and-runtime.md) is demonstrated. This has no
+assigned release or implementation commitment.

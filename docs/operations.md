@@ -165,3 +165,18 @@ python -c 'import sqlite3; print(sqlite3.sqlite_version, sqlite3.connect(":memor
 
 Recover only from backups made by a trusted operator. Archive structure and
 integrity checks do not authenticate the provenance of the database.
+
+The finding concerns FTS5 processing of a corrupt database. The upstream fix
+is included in SQLite 3.55.0. The earliest affected version is unconfirmed.
+LPM's MCP tools do not accept database files. Opening recovered files and
+running offline review or backup tools still crosses a file trust boundary.
+
+| Installation | Required evidence before use |
+| --- | --- |
+| Alpine container or Compose built from the current pins | The qualified candidate on AMD64 and ARM64 uses Alpine v3.25 sqlite-libs 3.54.1-r0. A fix was not verified. Wait for a vendor-fixed Stable package, update the pins as needed, and verify the loaded library on both images. |
+| Native source checkout, operator-managed service or installed wheel | Check the exact Python interpreter used by the app and any offline tools. Require upstream 3.55.0 or a later release carrying the fix, or documented vendor evidence of an equivalent backport. Also verify FTS5 is enabled. |
+
+For a public preview, apply the runtime requirement before opening any LPM
+database, including a new deployment that might later receive a restore. Keep
+the service local or behind the documented trusted operator controls. Restore
+only operator-created, authenticated snapshots, first in an isolated instance.

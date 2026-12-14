@@ -1,0 +1,70 @@
+name: Container security watch
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/container-watch.yml
+      - Dockerfile
+      - uv.lock
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+
+      - name: Watch official Alpine Stable for a changed SQLite package
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 --max-time 60 \
+            "https://dl-cdn.alpinelinux.org/alpine/v3.25/main/$ARCH/APKINDEX.tar.gz" \
+            -o "$RUNNER_TEMP/alpine-index.tar.gz"
+          version="$(tar -xOzf "$RUNNER_TEMP/alpine-index.tar.gz" APKINDEX |
+            awk -F: '$0 == "P:sqlite-libs" { found=1; next }
+              found && /^V:/ { print $2; found=0 }')"
+          [[ "$version" =~ ^[0-9][0-9A-Za-z._-]*$ ]]
+          printf 'Alpine v3.25 %s sqlite-libs: %s\n' "$ARCH" "$version" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$version" != "3.54.1-r0" ]]; then
+            echo "::warning::Stable SQLite package changed. Review the Alpine patch provenance on both architectures."
+            exit 1
+          fi
+          echo "Known baseline has no verified FTS5 fix. Container release remains blocked." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build pinned candidate and record the actual SQLite runtime
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          docker build --pull --no-cache -t lpm-security-watch .
+          docker run --rm --network none --entrypoint /bin/sh lpm-security-watch -c '
+            apk info -v sqlite-libs
+            python -c "import sqlite3; print(sqlite3.sqlite_version, sqlite3.connect(\":memory:\").execute(\"select sqlite_source_id()\").fetchone()[0])"
+          ' >> "$GITHUB_STEP_SUMMARY"
+          docker save lpm-security-watch -o "$RUNNER_TEMP/lpm-watch.tar"
+
+      - name: Scan the local image with the current Trivy database
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/lpm-watch.tar"
+          docker run --rm -v "$RUNNER_TEMP/lpm-watch.tar:/image.tar:ro" \
+            aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            image --input /image.tar --scanners vuln,secret --exit-code 1
