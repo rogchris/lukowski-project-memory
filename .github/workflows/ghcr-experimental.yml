@@ -1,0 +1,124 @@
+name: Publish approved Experimental Container Preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type container-v0.1.0-experimental.1
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'rogchris/lukowski-project-memory' &&
+      github.ref == 'refs/heads/main' &&
+      inputs.confirmation == 'container-v0.1.0-experimental.1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: ghcr-experimental
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate owner approval and verify the corresponding source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVAL_SHA: ${{ vars.EXPERIMENTAL_APPROVAL_SHA256 }}
+        run: |
+          set -euo pipefail
+          [[ "$APPROVAL_SHA" =~ ^[0-9a-f]{64}$ ]]
+          dir="$RUNNER_TEMP/preview"
+          mkdir "$dir"
+          cd "$dir"
+          tag=container-v0.1.0-experimental.1
+          git_url="https://github.com/$GITHUB_REPOSITORY.git"
+          download="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease |
+            jq -e '.isDraft == false and .isPrerelease == true'
+          curl -fsSL --retry 3 "$download/experimental-approval.json" -o approval.json
+          printf '%s  %s\n' "$APPROVAL_SHA" approval.json | sha256sum --check
+          jq -e '.scope == "isolated-local-synthetic-evaluation"' approval.json
+          approved="$(date -u -d "$(jq -er .approved_at approval.json)" +%s)"
+          expires="$(date -u -d "$(jq -er .expires_at approval.json)" +%s)"
+          now="$(date -u +%s)"
+          (( approved <= now && now < expires && expires - approved <= 14*24*60*60 ))
+          source="$(jq -er .source_commit approval.json)"
+          [[ "$source" =~ ^[0-9a-f]{40}$ ]]
+          test "$source" = "$(git ls-remote "$git_url" "refs/tags/$tag^{}" | cut -f1)"
+          sources="$(jq -er .corresponding_source_sha256 approval.json)"
+          [[ "$sources" =~ ^[0-9a-f]{64}$ ]]
+          curl -fsSL --retry 3 "$download/corresponding-source.tar.gz" -o corresponding-source.tar.gz
+          printf '%s  %s\n' "$sources" corresponding-source.tar.gz | sha256sum --check
+
+      - name: Verify the exact private staged OCI archive
+        env:
+          STAGING_RELEASE_ID: ${{ vars.EXPERIMENTAL_STAGING_RELEASE_ID }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/preview"
+          stage=internal-container-staging-v0.1.0-experimental.1
+          [[ "$STAGING_RELEASE_ID" =~ ^[0-9]+$ ]]
+          stage_api="repos/$GITHUB_REPOSITORY/releases/$STAGING_RELEASE_ID"
+          gh api "$stage_api" | jq -e --arg tag "$stage" '.draft == true and .tag_name == $tag'
+          asset="$(gh api "$stage_api/assets" | jq -er '.[] | select(.name == "lpm-alpine-experimental.oci.tar" and .state == "uploaded") | .id')"
+          [[ "$asset" =~ ^[0-9]+$ ]]
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$asset" > lpm-alpine-experimental.oci.tar
+          archive_hash="$(jq -er .oci_archive_sha256 approval.json)"
+          expected="$(jq -er .oci_index_digest approval.json)"
+          [[ "$archive_hash" =~ ^[0-9a-f]{64}$ && "$expected" =~ ^sha256:[0-9a-f]{64}$ ]]
+          printf '%s  %s\n' "$archive_hash" lpm-alpine-experimental.oci.tar | sha256sum --check
+          skopeo=quay.io/skopeo/stable@sha256:37dc34c850256a8db8175d0c24208c3b0deb61ecbbf8fb88df327332cf95fc84
+          actual="$(docker run --rm --network none -v "$PWD:/candidate:ro" "$skopeo" \
+            inspect --raw oci-archive:/candidate/lpm-alpine-experimental.oci.tar | sha256sum | cut -d' ' -f1)"
+          test "sha256:$actual" = "$expected"
+          curl -fsSL --retry 3 https://github.com/sigstore/cosign/releases/download/v3.1.6/cosign-linux-amd64 -o cosign
+          printf '%s  %s\n' 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6 cosign | sha256sum --check
+          chmod 700 cosign
+          : > Dockerfile
+          GITHUB_OUTPUT="$PWD/stable-probe.txt" bash "$GITHUB_WORKSPACE/.github/scripts/alpine-sqlite-probe.sh"
+          if [[ -s stable-probe.txt ]]; then
+            echo "A fixed Stable SQLite release is available. Qualify the fixed image."
+            exit 1
+          fi
+          docker load -i lpm-alpine-experimental.oci.tar
+          for arch in amd64 arm64; do
+            docker save --platform "linux/$arch" lpm-alpine-experimental:qualified -o "$arch-image.tar"
+            docker run --rm -v "$PWD/$arch-image.tar:/image.tar:ro" \
+              aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+              image --input /image.tar --scanners vuln,secret --exit-code 1
+          done
+
+      - name: Copy without digest conversion and sign the OCI index
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/preview"
+          expires="$(date -u -d "$(jq -er .expires_at approval.json)" +%s)"
+          (( $(date -u +%s) < expires ))
+          image="ghcr.io/$GITHUB_REPOSITORY"
+          tag=0.1.0-experimental.1
+          digest="$(jq -er .oci_index_digest approval.json)"
+          export DOCKER_CONFIG="$RUNNER_TEMP/preview-docker-config"
+          mkdir -m 700 "$DOCKER_CONFIG"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          skopeo=quay.io/skopeo/stable@sha256:37dc34c850256a8db8175d0c24208c3b0deb61ecbbf8fb88df327332cf95fc84
+          docker run --rm -v "$PWD:/candidate:ro" -v "$DOCKER_CONFIG:/auth:ro" "$skopeo" \
+            copy --all --preserve-digests --dest-authfile /auth/config.json \
+            oci-archive:/candidate/lpm-alpine-experimental.oci.tar "docker://$image:$tag"
+          remote_digest="$(docker run --rm -v "$DOCKER_CONFIG:/auth:ro" "$skopeo" \
+            inspect --raw --authfile /auth/config.json "docker://$image:$tag" | sha256sum | cut -d' ' -f1)"
+          test "sha256:$remote_digest" = "$digest"
+          ./cosign sign --yes "$image@$digest"
+          ./cosign verify --certificate-identity \
+            "https://github.com/$GITHUB_REPOSITORY/.github/workflows/ghcr-experimental.yml@refs/heads/main" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$image@$digest"
