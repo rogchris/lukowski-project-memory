@@ -1,5 +1,5 @@
 [build-system]
-requires = ["uv_build==0.13.12"]
+requires = ["uv_build==0.13.15"]
 build-backend = "uv_build"
 
 [project]
@@ -34,7 +34,7 @@ dev = ["httpx2==2.17.0", "pytest==9.2.0", "ruff==0.17.6"]
 audit = ["pip-audit==2.10.1"]
 
 [tool.uv]
-required-version = "==0.13.12"
+required-version = "==0.13.15"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -66,8 +66,8 @@ Inventory from uv.lock and distribution metadata. Includes development, audit an
 | typing-inspection | 0.4.5 | MIT |
 | urllib3 | 2.8.0 | MIT |
 | uvicorn | 0.55.0 | BSD-3-Clause |
-| uv | 0.13.12 | MIT OR Apache-2.0 |
-| uv-build | 0.13.12 | MIT OR Apache-2.0 |
+| uv | 0.13.15 | MIT OR Apache-2.0 |
+| uv-build | 0.13.15 | MIT OR Apache-2.0 |
 
 The runtime also uses CPython, SQLite and Alpine Linux. Run apk info -vv
 in the image and inspect the license fields in /lib/apk/db/installed.

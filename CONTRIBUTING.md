@@ -3,7 +3,7 @@
 The project is in private evaluation. External contributions will open after
 publication. Project contributions are licensed under [Apache 2.0](LICENSE).
 
-Use Linux, Python 3.12.16 with SQLite FTS5, and uv 0.13.12. Work on a short
+Use Linux, Python 3.12.16 with SQLite FTS5, and uv 0.13.15. Work on a short
 feature/ or fix/ branch from main. Keep each pull request focused.
 
 ```sh
