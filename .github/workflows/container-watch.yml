@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - .github/workflows/container-watch.yml
+      - .github/scripts/alpine-sqlite-probe.sh
+      - .github/scripts/alpine-sqlite-update.sh
       - Dockerfile
       - uv.lock
   schedule:
@@ -45,7 +47,7 @@ jobs:
           printf 'Alpine v3.25 %s sqlite-libs: %s\n' "$ARCH" "$version" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$version" != "3.54.1-r0" ]]; then
             echo "::warning::Stable SQLite package changed. Review the Alpine patch provenance on both architectures."
-            exit 1
+            exit 0
           fi
           echo "Known baseline has no verified FTS5 fix. Container release remains blocked." >> "$GITHUB_STEP_SUMMARY"
 
@@ -68,3 +70,28 @@ jobs:
           docker run --rm -v "$RUNNER_TEMP/lpm-watch.tar:/image.tar:ro" \
             aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             image --input /image.tar --scanners vuln,secret --exit-code 1
+
+  prepare-update:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: alpine-sqlite-update
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify availability and upstream fix provenance
+        id: stable
+        run: bash .github/scripts/alpine-sqlite-probe.sh
+      - name: Open a draft update and dispatch both architecture checks
+        if: steps.stable.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SQLITE_VERSION: ${{ steps.stable.outputs.version }}
+          SQLITE_SOURCE_ID: ${{ steps.stable.outputs.source_id }}
+        run: bash .github/scripts/alpine-sqlite-update.sh "$SQLITE_VERSION" "$SQLITE_SOURCE_ID"

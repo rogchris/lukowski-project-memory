@@ -23,3 +23,13 @@ and recovery procedures. Keep PostgreSQL as an unscheduled decision in the
 [backlog](../roadmap.md). Reopen only for measured write contention or missed
 latency targets, a need for multiple LPM instances, or a concrete requirement for
 database-enforced project isolation.
+
+## 2026-12-14 implementation review
+
+Alpine Stable remains the preferred container runtime. The Debian/Astral
+candidate verified patched SQLite on both architectures and passed the
+functional rehearsal. Its remaining package findings, additional bundled
+library redistribution work and larger images leave the alternative on hold.
+The [qualification record](../container-qualification.md) records the
+comparison and the Stable update and release gates. This ends the base-image
+evaluation.
