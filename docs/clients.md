@@ -9,7 +9,7 @@ separate client grant for demo. Both represent one local operator. The demo
 checks HTTP 401, a denied write and a denied project query.
 
 To exercise the client from outside Docker, run the following in a fresh
-checkout with uv 0.13.12 and the Compose service running.
+checkout with uv 0.13.15 and the Compose service running.
 
 ```sh
 docker compose exec -T brain python -m lukowski_project_memory.local token | uv run --locked python examples/smoke.py

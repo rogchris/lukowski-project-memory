@@ -29,7 +29,7 @@ The memory volume holds plaintext data under /data. Protect the host and backups
 
 The preview qualification target is Ubuntu 24.04 LTS on x86-64 with
 [Astral CPython 3.12.16, build 20261211](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211)
-and uv 0.13.12. The tested Python artifact is
+and uv 0.13.15. The tested Python artifact is
 `cpython-3.12.16+20261211-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz`
 with SHA-256
 `cd332a11067f6b347839bc5f88a350b0bc00437a1e1db7629d66e03a7d4fba56`.
