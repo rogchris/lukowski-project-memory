@@ -1,6 +1,7 @@
 import asyncio
 import logging
 from dataclasses import dataclass
+from importlib.metadata import distribution
 
 import pytest
 from uvicorn import Config
@@ -84,3 +85,12 @@ def test_cli_sanitizes_transport_start_failure(
     with caplog.at_level(logging.ERROR):
         assert cli.main(("--http",)) == 1
     assert [record.msg for record in caplog.records] == [Event.TRANSPORT_FAILED]
+
+
+def test_installed_console_entry_point_loads() -> None:
+    script = next(
+        entry
+        for entry in distribution("lukowski-project-memory").entry_points
+        if entry.group == "console_scripts" and entry.name == "lukowski-project-memory"
+    )
+    assert script.load() is cli.main
