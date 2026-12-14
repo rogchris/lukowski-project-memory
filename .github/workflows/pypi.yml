@@ -1,4 +1,5 @@
 name: Publish approved Python package
+run-name: Publish verified PyPI assets for v0.1.0
 on:
   workflow_dispatch:
     inputs:
@@ -11,29 +12,44 @@ jobs:
   publish:
     if: >-
       github.repository == 'rogchris/lukowski-project-memory' &&
-      github.ref == 'refs/tags/v0.1.0' &&
-      inputs.confirmation == 'v0.1.0' &&
-      vars.PYPI_APPROVED_SHA == github.sha
+      github.ref == 'refs/heads/release/pypi-assets-v0.1.0' &&
+      inputs.confirmation == 'v0.1.0'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     environment: pypi
     permissions:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Check out the exact qualified source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          ref: 5dd95ee9ecaedc4091f365f90df5f78946c33d8c
           persist-credentials: false
       - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9
         with:
           version: "0.13.12"
           enable-cache: false
-      - name: Verify and build the approved distribution
+      - name: Verify the tag and both approved release files
+        shell: bash
         run: |
-          echo 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  LICENSE' | sha256sum --check
-          python3 -c "import tomllib; p = tomllib.load(open('pyproject.toml','rb'))['project']; assert (p['name'], p['version']) == ('lukowski-project-memory', '0.1.0')"
-          uv lock --check
-          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
-          uv build --no-sources
-          sha256sum dist/*.whl dist/*.tar.gz >> "$GITHUB_STEP_SUMMARY"
-      - name: Publish using PyPI OIDC
-        run: uv publish --trusted-publishing always
+          set -euo pipefail
+          approved_sha=5dd95ee9ecaedc4091f365f90df5f78946c33d8c
+          test "$(git rev-parse HEAD)" = "$approved_sha"
+          test "$(git ls-remote origin 'refs/tags/v0.1.0^{}' | cut -f1)" = "$approved_sha"
+          mkdir "$RUNNER_TEMP/approved"
+          cd "$RUNNER_TEMP/approved"
+          release=https://github.com/rogchris/lukowski-project-memory/releases/download/v0.1.0
+          for name in lukowski_project_memory-0.1.0-py3-none-any.whl lukowski_project_memory-0.1.0.tar.gz; do
+            curl --fail --silent --show-error --location --retry 3 "$release/$name" -o "$name"
+          done
+          sha256sum --check <<'CHECKSUMS'
+          106c2fe3cc53e09444b73fa584ebf4a1698edfd3971acf1ecf284c459d59e80a  lukowski_project_memory-0.1.0-py3-none-any.whl
+          2c2ad0d8f3b5ab46735423d3976dcdb1227ee0d21c289883dbf1c3a5fc9de480  lukowski_project_memory-0.1.0.tar.gz
+          CHECKSUMS
+      - name: Publish only the verified files using PyPI OIDC
+        shell: bash
+        run: |
+          uv publish --trusted-publishing always \
+            "$RUNNER_TEMP/approved/lukowski_project_memory-0.1.0-py3-none-any.whl" \
+            "$RUNNER_TEMP/approved/lukowski_project_memory-0.1.0.tar.gz"
