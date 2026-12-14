@@ -20,7 +20,8 @@ jobs:
     timeout-minutes: 25
     environment: ghcr-experimental
     permissions:
-      contents: read
+      # GitHub requires push access to read private draft release assets.
+      contents: write
       packages: write
       id-token: write
     steps:
@@ -122,3 +123,6 @@ jobs:
           ./cosign verify --certificate-identity \
             "https://github.com/$GITHUB_REPOSITORY/.github/workflows/ghcr-experimental.yml@refs/heads/main" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com "$image@$digest"
+          docker run --rm -v "$DOCKER_CONFIG:/auth:ro" "$skopeo" list-tags \
+            --authfile /auth/config.json "docker://$image" |
+            jq -e --arg tag "$tag" '.Tags as $tags | ($tags | index($tag) != null) and ($tags | index("latest") == null)'
