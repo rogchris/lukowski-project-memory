@@ -54,3 +54,10 @@ No exploit testing was performed.
   source with `trivy fs --scanners vuln,secret,misconfig,license .`.
   Do not restrict severity or suppress unfixed results. Review the actual
   packages and DB timestamp before drawing comparisons. See [policy](../SECURITY.md).
+
+## Current FTS5 release gate
+
+The November 2026 [upstream fix](https://github.com/sqlite/sqlite/commit/65be0b20fddbd3df668814d2bddc8c95e0c4d570)
+is distinct from the earlier fixes in the table. The current container
+qualification is blocked. See the [affected installation paths and safe
+operation requirements](operations.md#sqlite-security-and-backup-trust).

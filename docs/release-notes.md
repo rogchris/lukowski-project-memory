@@ -37,3 +37,8 @@ literal search, no deletion or automatic consolidation. The audit file has a
 been qualified. No hosted endpoint, public image or automated deployment.
 Review [security](security-review.md), licensing and the [release checklist](releases.md)
 before moving from the candidate to publication.
+
+The source and container previews have independent release gates. The current
+Docker build is on security hold. A source evaluation requires a verified
+patched SQLite runtime and the native setup described in
+[operations](operations.md#sqlite-security-and-backup-trust).

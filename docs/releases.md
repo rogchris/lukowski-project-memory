@@ -76,3 +76,50 @@ It publishes architecture tags and the 0.1.0 manifest without a latest tag.
 Remove the approval variable immediately after the authorized run. A partially
 failed push can leave architecture tags. Check the registry before retrying.
 Recheck the published digests, SBOMs and licenses for both platforms.
+
+## Source-only public preview
+
+The [preview architecture](adr/0001-preview-storage-and-runtime.md) remains
+SQLite with Alpine Stable. Source visibility and container distribution are
+separate owner decisions. Treat a source-only preview as source availability,
+with the native path supported only on a verified patched runtime. The current
+Dockerfile and Compose path are affected and must be marked unavailable for
+recommended use while the image gate is blocked.
+
+Before making source public:
+
+1. Verify Python's loaded SQLite and FTS5 on at least one supported native
+   configuration using the [runtime requirements](operations.md#sqlite-security-and-backup-trust).
+   Record the interpreter, SQLite version, source ID and vendor fix evidence.
+2. On the exact candidate SHA verify a fresh locked install, the native test
+   suite, MCP handoff and persistence, and backup and isolated restore using
+   that runtime. Verify licenses, notices, the source archive checksum,
+   dependency audit and the complete Git history secret scan. Review any
+   findings before requesting approval.
+3. Review the README and release notes as an anonymous visitor would see them.
+   Route users to the verified native setup and state that the current Compose
+   build and container are held. If no native configuration qualifies, keep
+   the source preview on hold as well.
+4. Obtain explicit owner launch approval before changing visibility or
+   publishing a tag or Release. Leave registry approvals unset. If a fixed
+   image requires a subsequent source change, qualify a subsequent revision
+   and update the container release workflow for its approved tag. Keep the
+   source preview tag immutable.
+
+## Container security watch
+
+After review and merge to main, the Container security watch runs daily at
+05:23 UTC and can also run manually. It checks Alpine's official v3.25 index
+for both architectures, records the installed package and loaded SQLite source
+ID in each rebuilt image, and scans both local images with Trivy for
+vulnerabilities and secrets. A change from the known Stable package baseline
+fails that check to surface a review signal. The scanner still runs. This
+signal needs an Alpine patch review because a package change alone cannot
+verify a backport. A green run cannot clear the known FTS5 release gate.
+After merge, confirm that both architecture jobs run and inspect the first
+scheduled execution.
+
+The container gate requires a documented vendor fix in the embedded package on
+both architectures, clean or adjudicated scan results, MCP handoff and backup
+and restore evidence, and reviewed licenses, sources, SBOMs and digests.
+Registry publication still requires separate owner approval.
