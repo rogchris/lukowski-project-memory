@@ -27,12 +27,36 @@ The memory volume holds plaintext data under /data. Protect the host and backups
 
 ## Operator-managed Linux service
 
-Use Python 3.12.16 with FTS5 and uv 0.13.12. This mode requires your own
+The preview qualification target is Ubuntu 24.04 LTS on x86-64 with
+[Astral CPython 3.12.16, build 20261211](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211)
+and uv 0.13.12. The tested Python artifact is
+`cpython-3.12.16+20261211-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz`
+with SHA-256
+`cd332a11067f6b347839bc5f88a350b0bc00437a1e1db7629d66e03a7d4fba56`.
+Verify SQLite 3.55.0 and working FTS5 in the selected interpreter before
+opening any LPM database. The Ubuntu system Python and other builds with the
+same Python version may load a different SQLite. Native Windows is outside
+the supported preview scope because the service relies on POSIX ownership
+and permissions.
+
+For a fresh checkout, use the absolute path to the verified Python binary.
+Use the same interpreter for a wheel install in a separate environment.
+
+```sh
+export LPM_PYTHON=/absolute/path/to/python/bin/python3
+"$LPM_PYTHON" -c 'import sqlite3; db=sqlite3.connect(":memory:"); print(sqlite3.sqlite_version, db.execute("select sqlite_source_id()").fetchone()[0]); db.execute("CREATE VIRTUAL TABLE probe USING fts5(body)")'
+uv sync --locked --no-default-groups --no-python-downloads --python "$LPM_PYTHON"
+# To install the built wheel instead:
+uv venv --python "$LPM_PYTHON" .venv-wheel
+uv pip install --python .venv-wheel/bin/python /absolute/path/to/lukowski_project_memory-0.1.0-py3-none-any.whl
+```
+
+This mode requires your own
 token issuer and is separate from the local launcher. Use private directories
 (mode 0700) and regular files (0600) owned by the service account. Set
 LUKOWSKI_PROJECT_MEMORY_ENABLED_MODULES to `["knowledge"]`, LUKOWSKI_PROJECT_MEMORY_KNOWLEDGE_DIR to an
 absolute directory and LUKOWSKI_PROJECT_MEMORY_SECURITY_FILE to an absolute security.json path.
-Run `uv run --locked lukowski-project-memory --http`. Default HTTP is 127.0.0.1 on port 8765.
+Run `.venv/bin/lukowski-project-memory --http` or `.venv-wheel/bin/lukowski-project-memory --http` from the chosen installation. Default HTTP is 127.0.0.1 on port 8765.
 LUKOWSKI_PROJECT_MEMORY_HTTP_HOST accepts numeric loopback only. LUKOWSKI_PROJECT_MEMORY_HTTP_PORT sets
 the port. For a trusted TLS proxy set both LUKOWSKI_PROJECT_MEMORY_HTTP_SOCKET to a protected
 absolute .sock path and LUKOWSKI_PROJECT_MEMORY_RESOURCE_URL to the exact HTTPS URL ending
