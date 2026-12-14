@@ -13,38 +13,47 @@ Use the checkout containing this guide.
 
 | Field | Value |
 | --- | --- |
-| Source repository | `https://github.com/rogchris/lukowski-project-memory` |
-| Pinned commit SHA | Full SHA of the implementation commit |
+| Base image | `debian:trixie-slim` (Glama's generated image) |
+| Node.js version | `24` |
 | Python version | `3.12.16` |
-| Transport, if selectable | `stdio` |
+| Pinned commit SHA | Leave blank to use the current default branch. The form only accepts default-branch commits. |
 | Placeholder parameters | `{}` |
-| Port or HTTP path | Leave blank |
+| Diagnostic files | Leave blank. |
 
-**Build Steps**
+**Build steps**
 
 ```json
 [
-  "python -m venv .glama-build",
-  ".glama-build/bin/python -m pip install uv==0.13.15",
-  ".glama-build/bin/uv sync --locked --no-default-groups --no-editable --no-managed-python --python .glama-build/bin/python",
-  ".venv/bin/python -c \"from lukowski_project_memory.transports.glama import _check_runtime; _check_runtime()\""
+  "uv sync --locked --no-default-groups --no-editable --no-managed-python --python /usr/local/bin/python",
+  ".venv/bin/python -c \"from lukowski_project_memory.transports.glama import _check_runtime; _check_runtime()\"",
+  ".venv/bin/python examples/glama-smoke.py /app/.venv/bin/lukowski-project-memory --glama"
 ]
 ```
 
-**CMD Arguments**
+For a pre-merge build, prepend the following build step with the full SHA
+of the reviewed commit. This selects the PR code after Glama checks out the
+default branch.
+
+```text
+git fetch --depth=1 origin FULL_SHA && git checkout --detach FETCH_HEAD
+```
+
+**CMD arguments**
 
 ```json
 [".venv/bin/lukowski-project-memory", "--glama"]
 ```
 
-**Environment JSON Schema**
+Glama adds its `mcp-proxy --` wrapper automatically.
+
+**Environment variables JSON schema**
 
 ```json
 {"type":"object","properties":{},"required":[]}
 ```
 
-The generated Dockerfile must use the patched Python and SQLite build already
-available in the Glama setup. The final build step checks that assumption.
+The build checks that Glama's Python runtime includes the patched SQLite
+and exercises MCP tool calls before Glama starts its own handshake probe.
 
 ### Custom Dockerfile
 
@@ -62,7 +71,7 @@ When retaining an existing **patched** Glama image whose ENTRYPOINT is already
 Either image must contain the updated source. An image installed from the
 published 0.1.0 wheel predates this option.
 
-Use **Deploy** in Glama to run its build test. Keep the deployment private.
+Use **Build** in Glama to run its build test without publishing a release.
 The [Glama release guide](https://glama.ai/blog/2026-03-15-how-to-make-a-release)
 documents the separate release publication action.
 
