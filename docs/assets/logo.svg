@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <title>Lukowski Project Memory</title>
-  <rect width="128" height="128" rx="28" fill="#10182b"/>
-  <path d="M37 31v58h50" fill="none" stroke="#70ebc9" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="87" cy="50" r="8" fill="#a8b7ff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <g stroke="#22DDEA" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 49V38Q14 34 19 31L59 8Q64 5 69 8L109 31Q114 34 114 38V52M14 39L59 65Q64 68 69 65L114 39"/>
+    <path d="M14 54V65Q14 69 19 72L59 95Q64 98 69 95L109 72Q114 69 114 65V59"/>
+    <path d="M14 80V88Q14 92 19 95L59 118Q64 121 69 118L109 95Q114 92 114 88V80"/>
+  </g>
 </svg>
