@@ -68,3 +68,11 @@ jobs:
 
       - name: Verify the Compose handoff and full volume restore
         run: sh examples/restore-check.sh
+
+      - name: Build and verify the Glama stdio profile
+        run: |
+          docker build --file Dockerfile.glama --tag lpm-glama-ci .
+          uv run --locked --no-sync python examples/glama-smoke.py \
+            docker run --rm -i --network none --read-only \
+            --tmpfs /tmp:mode=1777,size=16m,noexec,nosuid,nodev \
+            --cap-drop ALL --security-opt no-new-privileges lpm-glama-ci

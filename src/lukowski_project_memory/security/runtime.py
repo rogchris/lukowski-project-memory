@@ -5,7 +5,8 @@ import hashlib
 import json
 import logging
 import time
-from collections.abc import Mapping
+from collections.abc import AsyncIterator, Callable, Mapping
+from contextlib import asynccontextmanager
 from contextvars import ContextVar
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -13,6 +14,7 @@ from uuid import uuid4
 
 from mcp.server.auth.routes import build_resource_metadata_url, create_protected_resource_routes
 from mcp.server.auth.settings import AuthSettings
+from mcp.shared.exceptions import MCPError
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, ValidationError
 from starlette.datastructures import Headers
 from starlette.responses import Response
@@ -26,7 +28,7 @@ from lukowski_project_memory.logging import Event
 from .audit import AuditLog
 from .files import read_json, read_private
 from .policy import Access, Permissions, RateLimit, load_grants
-from .tokens import TokenVerifier
+from .tokens import Principal, TokenVerifier
 
 _logger = logging.getLogger(__name__)
 _active: ContextVar[Access | None] = ContextVar("hub_access", default=None)
@@ -164,6 +166,47 @@ class Security:
     def observe(self, context: RequestContext, tool: str | None, outcome: Outcome) -> None:
         self._record(context, tool, outcome.value)
 
+    def _access(self, principal: Principal, actor: str) -> Access:
+        grants = load_grants(self._grants_file, self._known_tools)
+        permissions = grants.get(
+            (principal.subject, principal.client_id), Permissions(frozenset(), {})
+        )
+        return Access(principal, permissions, actor, time.monotonic())
+
+    @asynccontextmanager
+    async def stdio_request(self, issue_token: Callable[[], str]) -> AsyncIterator[None]:
+        """Authorize a request from a private, process-owned pipe."""
+        if not self._global.take() or self._in_flight >= 4:
+            raise MCPError(-32000, "Request limit exceeded.")
+        principal = self._verifier.verify(issue_token())
+        if principal is None:
+            try:
+                self._audit.write(uuid4().hex, None, None, "AUTHENTICATION_DENIED", duration_ms=0)
+            except OSError:
+                _logger.error(Event.AUDIT_UNAVAILABLE)
+            raise MCPError(-32000, "Authentication failed.")
+        actor = self._audit.principal_tag(principal)
+        if not self._actors.take(actor):
+            raise MCPError(-32000, "Request limit exceeded.")
+        try:
+            access = self._access(principal, actor)
+        except ConfigurationError:
+            _logger.error(Event.CONFIGURATION_INVALID)
+            raise MCPError(-32000, "Security configuration unavailable.") from None
+        marker = _active.set(access)
+        self._in_flight += 1
+        deadline = asyncio.timeout(self._request_timeout)
+        try:
+            async with deadline:
+                yield
+        except TimeoutError:
+            if not deadline.expired():
+                raise
+            raise MCPError(-32000, "Request timed out.") from None
+        finally:
+            self._in_flight -= 1
+            _active.reset(marker)
+
     def _record(self, context: RequestContext, tool: str | None, outcome: str) -> None:
         access = _active.get()
         if access is None:
@@ -251,20 +294,13 @@ class Security:
             await Response(status_code=429, headers={"Retry-After": "2"})(scope, receive, send)
             return
         try:
-            grants = load_grants(self._grants_file, self._known_tools)
+            access = self._access(principal, actor)
         except ConfigurationError:
             _logger.error(Event.CONFIGURATION_INVALID)
             await Response(status_code=503)(scope, receive, send)
             return
 
-        marker = _active.set(
-            Access(
-                principal,
-                grants.get((principal.subject, principal.client_id), Permissions(frozenset(), {})),
-                actor,
-                time.monotonic(),
-            )
-        )
+        marker = _active.set(access)
         response_started = False
 
         async def tracked_send(message: Message) -> None:
