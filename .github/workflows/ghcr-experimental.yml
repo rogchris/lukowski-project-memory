@@ -89,9 +89,11 @@ jobs:
             echo "A fixed Stable SQLite release is available. Qualify the fixed image."
             exit 1
           fi
-          docker load -i lpm-alpine-experimental.oci.tar
           for arch in amd64 arm64; do
-            docker save --platform "linux/$arch" lpm-alpine-experimental:qualified -o "$arch-image.tar"
+            docker run --rm --network none -v "$PWD:/candidate" "$skopeo" \
+              --override-os linux --override-arch "$arch" copy \
+              oci-archive:/candidate/lpm-alpine-experimental.oci.tar \
+              "docker-archive:/candidate/$arch-image.tar:lpm-local-scan:$arch"
             docker run --rm -v "$PWD/$arch-image.tar:/image.tar:ro" \
               aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
               image --input /image.tar --scanners vuln,secret --exit-code 1
