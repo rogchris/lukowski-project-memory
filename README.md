@@ -1,3 +1,5 @@
+<!-- mcp-name: io.github.rogchris/lukowski-project-memory -->
+
 <img src="docs/assets/logo.svg" width="82" alt="Lukowski Project Memory logo">
 
 # Lukowski Project Memory
@@ -44,6 +46,10 @@ with a trusted issuer and project grants before running
 `.venv/bin/lukowski-project-memory --http`. Native Windows is currently
 unsupported. Container distribution remains on hold. The Docker handoff
 below is retained for release qualification.
+
+## MCP Registry and stdio
+
+Run uvx --from lukowski-project-memory==0.1.1 lukowski-project-memory --glama on Linux with the patched SQLite runtime described above. The stdio profile uses a temporary demo project and removes its data on exit.
 
 ## Try a handoff
 
