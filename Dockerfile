@@ -1,5 +1,9 @@
 FROM ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 AS uv
-FROM python:3.12.16-alpine@sha256:bc21b0346f531d55bcf3759f1f03df668fa0f0ba6bb1f5fa50f395f9dd680ea7 AS python
+FROM python:3.12.16-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc AS python
+# Security fixes that the pinned base image does not carry yet.
+RUN apk --repositories-file /dev/null --repository https://dl-cdn.alpinelinux.org/alpine/v3.25/main \
+    add --no-cache 'busybox>=1.38.0-r13' 'busybox-binsh>=1.38.0-r13' 'ssl_client>=1.38.0-r13' \
+    'krb5-libs>=1.22.5-r0' 'sqlite-libs>=3.54.1-r1'
 
 FROM python AS build
 COPY --from=uv /uv /usr/local/bin/uv
