@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Search now finds words written with a leading `#` or `+`, such as `#42`.
+- A malformed or oversized MIME message no longer blocks listing or searching a mail folder.
+- Mail text is extracted from nested HTML alternatives, HTML without a closing head tag and
+  ISO-8859-15 content. Words in adjacent headings and similar blocks stay separate.
+- Cold volume archives accept the SQLite rollback journal left by an interrupted write.
+
 ## Unreleased (0.1.0)
 
 - Switched to Alpine and checked FTS5 during image build.

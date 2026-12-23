@@ -12,7 +12,9 @@ from lukowski_project_memory.modules.mail import cursors
 from lukowski_project_memory.modules.mail.content import (
     UnsupportedAttachment,
     attachment_text,
+    attachments,
     body_text,
+    header_value,
     parse,
 )
 from lukowski_project_memory.modules.mail.cursors import Cursors, InvalidCursor
@@ -123,3 +125,48 @@ def test_cancellation_keeps_worker_slot_until_blocking_io_stops(
 
     monkeypatch.setattr(ImapBackend, "_run", fake_run)
     asyncio.run(asyncio.wait_for(run(), 5))
+
+
+@pytest.mark.parametrize(
+    "value", [b":[ '@;::=?,>*[", b"(<a>?=[)\t\t:*", b"%@[)a", b"=41=?utf-8?b?@[\t"]
+)
+def test_malformed_address_headers_do_not_crash(value: bytes) -> None:
+    message = parse(b"From: " + value + b"\r\nSubject: ok\r\n\r\n", headers_only=True)
+    assert header_value(message, "From")
+    assert header_value(message, "Subject") == "ok"
+
+
+def test_malformed_content_headers_do_not_crash() -> None:
+    value = b".:=?utf-8?q?)*:>*>;iso-8859-1*"
+    message = parse(b"Content-Type: " + value + b"\r\nContent-Disposition: " + value + b"\r\n\r\nx")
+    body_text(message)
+    attachments(message)
+    with pytest.raises(UnsupportedAttachment):
+        attachment_text(message)
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        (
+            b"Content-Type: multipart/alternative; boundary=a\r\n\r\n--a\r\n"
+            b"Content-Type: multipart/related; boundary=b\r\n\r\n--b\r\n"
+            b"Content-Type: text/html\r\n\r\n<p>visible</p>\r\n--b--\r\n--a--\r\n",
+            "visible",
+        ),
+        (
+            b"Content-Type: multipart/alternative; boundary=a\r\n\r\n--a\r\n"
+            b"Content-Type: text/plain\r\n\r\n \r\n--a\r\n"
+            b"Content-Type: text/html\r\n\r\n<p>visible</p>\r\n--a--\r\n",
+            "visible",
+        ),
+        (
+            b"Content-Type: text/html\r\n\r\n<head><title>hidden</title><body>visible",
+            "visible",
+        ),
+        (b"Content-Type: text/html\r\n\r\n<h3>One</h3>Two<hr>Three", "One\nTwo\nThree"),
+        (b"Content-Type: text/plain; charset=iso-8859-15\r\n\r\nM\xfcller 5 \xa4", "Müller 5 €"),
+    ],
+)
+def test_common_mail_bodies_are_extracted(raw: bytes, expected: str) -> None:
+    assert body_text(parse(raw)) == expected

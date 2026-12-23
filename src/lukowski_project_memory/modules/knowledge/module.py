@@ -128,7 +128,8 @@ def _match(query: str) -> str:
     words = re.findall(r"[^\W_]+(?:[+#]+[^\W_]*)*", unicodedata.normalize("NFC", query))
     if not words or len(words) > 16:
         raise ToolFailure(Outcome.INVALID_ARGUMENTS)
-    return " AND ".join(f'"{word}"' for word in words)
+    # The index keeps leading + and # in tokens such as #42, so match both spellings.
+    return " AND ".join(f'("{word}" OR "#{word}" OR "+{word}")' for word in words)
 
 
 def _entry(row: sqlite3.Row, text: str) -> Entry:
