@@ -26,6 +26,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         from lukowski_project_memory.transports.glama import main as serve_glama
 
         return serve_glama()
+    if "--stdio" in args or "--help" in args or "-h" in args:
+        from lukowski_project_memory.transports.stdio import main as serve_stdio
+
+        return serve_stdio(args)
     try:
         if args not in ((), ("--http",)):
             raise ConfigurationError("Invalid transport option.")

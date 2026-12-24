@@ -19,9 +19,15 @@
       },
       "packageArguments": [
         {
-          "value": "--glama",
-          "type": "positional",
-          "isRequired": true
+          "type": "named",
+          "name": "--stdio"
+        },
+        {
+          "type": "named",
+          "name": "--project",
+          "description": "Project this client may use. Lowercase letters, digits, hyphens and underscores.",
+          "isRequired": true,
+          "placeholder": "my-app"
         }
       ]
     }

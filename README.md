@@ -22,34 +22,53 @@ and searches them locally. No embedding service, model account or separate datab
 
 **Preview candidate · 0.1.0.** Licensed under [Apache 2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md).
 
-## Install from PyPI on Linux
+## Quick start
 
-The public preview was verified on Ubuntu 24.04 LTS x86-64 with
-[Astral CPython 3.12.16 build 20261211](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211).
-Use the verified Python binary and confirm that it loads SQLite 3.55.0 with
-FTS5 enabled. A different Python build can load a different SQLite library.
-See the [runtime and backup requirements](docs/operations.md#sqlite-security-and-backup-trust).
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Linux or WSL.
+Pick a project name and add the server to your client. No Docker, account or API key is needed.
+
+**Claude Code**
 
 ```sh
-export LPM_PYTHON=/absolute/path/to/python/bin/python3
-"$LPM_PYTHON" -c 'import sqlite3; db=sqlite3.connect(":memory:"); print(sqlite3.sqlite_version, db.execute("select sqlite_source_id()").fetchone()[0]); db.execute("CREATE VIRTUAL TABLE probe USING fts5(body)")'
-"$LPM_PYTHON" -m venv .venv
-.venv/bin/python -m pip install lukowski-project-memory==0.1.0
+claude mcp add project-memory -- uvx --from git+https://github.com/rogchris/lukowski-project-memory lukowski-project-memory --stdio --project my-app
 ```
 
-[Configure the native service](docs/operations.md#operator-managed-linux-service)
-with a trusted issuer and project grants before running
-`.venv/bin/lukowski-project-memory --http`. Native Windows is currently
-unsupported. Container distribution remains on hold. The Docker handoff
-below is retained for release qualification.
+**Codex** in `~/.codex/config.toml`
 
-## MCP Registry and stdio
+```toml
+[mcp_servers.project-memory]
+command = "uvx"
+args = ["--from", "git+https://github.com/rogchris/lukowski-project-memory", "lukowski-project-memory", "--stdio", "--project", "my-app"]
+```
 
-Run uvx --from lukowski-project-memory==0.1.1 lukowski-project-memory --glama on Linux with the patched SQLite runtime described above. The stdio profile uses a temporary demo project and removes its data on exit.
+**Cursor** in `.cursor/mcp.json`
 
-## Try a handoff
+```json
+{
+  "mcpServers": {
+    "project-memory": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/rogchris/lukowski-project-memory", "lukowski-project-memory", "--stdio", "--project", "my-app"]
+    }
+  }
+}
+```
 
-Use Docker with Linux containers and Compose v2 or later with
+Clients that use the same project name share the same memory. Add `--read-only` for a
+reviewer that may look up decisions but not record any. Notes stay in
+`~/.local/share/lukowski-project-memory` after the client exits.
+See [all options and limits](docs/clients.md#local-stdio).
+
+The first start downloads the dependencies. If your client times out, run the `uvx`
+command once in a terminal with `--help` at the end. `--stdio` is not part of
+the 0.1.0 package on PyPI, so these commands install from this repository.
+
+To run a shared HTTP service with your own token issuer, see the
+[operator guide](docs/operations.md#operator-managed-linux-service).
+
+## Try the HTTP handoff in Docker
+
+This demo shows token checks and project grants over Streamable HTTP. Use Docker with Linux containers and Compose v2 or later with
 `--wait` support. The first build downloads dependencies. Port 8765 must be free.
 
 Install from a checkout. The preview uses a source build.
@@ -76,7 +95,7 @@ the same request key. Stop with `docker compose down`. The named volume survives
 Removing it destroys local memory. Back it up before upgrades.
 Use [two local model agents](docs/clients.md) to try a second example with inference.
 
-## Connect your own client
+## Connect a client over HTTP
 
 Use Streamable HTTP at `http://127.0.0.1:8765/mcp`. For a read-only token run
 

@@ -12,7 +12,7 @@ from lukowski_project_memory.core.modules import Core
 from lukowski_project_memory.core.tools import Outcome, RequestContext, ToolRegistry
 
 
-def make_server(core: Core) -> Server[ToolRegistry]:
+def make_server(core: Core, *, instructions: str | None = None) -> Server[ToolRegistry]:
     @asynccontextmanager
     async def lifespan(_: Server[ToolRegistry]) -> AsyncIterator[ToolRegistry]:
         async with core.lifespan() as registry:
@@ -62,6 +62,7 @@ def make_server(core: Core) -> Server[ToolRegistry]:
     server = Server(
         "lukowski-project-memory",
         version=version("lukowski-project-memory"),
+        instructions=instructions,
         lifespan=lifespan,
         on_list_tools=list_tools,
         on_call_tool=call_tool,

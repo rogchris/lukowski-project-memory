@@ -5,7 +5,7 @@ Third-party components retain the licenses and copyright notices identified
 in the versioned inventory and in their upstream distributions.
 
 The source checkout references dependencies through pyproject.toml and uv.lock.
-The [versioned inventory](docs/dependencies.md) lists all 62 external lock entries
+The [versioned inventory](docs/dependencies.md) lists all 63 external lock entries
 and two build tools. Development, platform-only and audit dependencies differ
 from installed runtime components. The project wheel declares requirements.
 Docker images also contain CPython, Alpine and native code.
@@ -28,6 +28,9 @@ Docker images also contain CPython, Alpine and native code.
 - Keep the [Python license and bundled notices](https://docs.python.org/3/license.html)
   from the interpreter. [SQLite](https://www.sqlite.org/copyright.html) is
   dedicated to the public domain. The Alpine identifier is blessing.
+
+- sqlean-py declares the zlib/libpng license. Its wheel bundles SQLite and extensions
+  with their own licenses. The container images do not include it.
 
 ## Image distribution gate
 

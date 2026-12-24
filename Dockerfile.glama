@@ -14,7 +14,7 @@ WORKDIR /build
 COPY pyproject.toml uv.lock README.md LICENSE NOTICE THIRD_PARTY_NOTICES.md ./
 COPY src/ src/
 RUN mkdir -p /opt/python && tar -xzf /tmp/python.tar.gz -C /opt/python --strip-components=1 \
-    && uv sync --locked --no-default-groups --no-editable --python /opt/python/bin/python3 \
+    && uv sync --locked --no-default-groups --no-editable --no-install-package sqlean-py --python /opt/python/bin/python3 \
     && rm -rf /opt/python/lib/python3.12/site-packages/* /opt/python/lib/python3.12/ensurepip \
     && rm -f /opt/python/bin/pip /opt/python/bin/pip3 /opt/python/bin/pip3.12
 

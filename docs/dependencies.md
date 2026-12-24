@@ -57,6 +57,7 @@ Inventory from uv.lock and distribution metadata. Includes development, audit an
 | rpds-py | 2026.9.1 | MIT |
 | ruff | 0.17.6 | MIT |
 | sortedcontainers | 2.4.0 | Apache 2.0 |
+| sqlean-py | 3.55.0 | zlib/libpng |
 | sse-starlette | 3.7.1 | BSD-3-Clause |
 | starlette | 1.10.0 | BSD-3-Clause |
 | tomli | 2.5.0 | MIT |
@@ -68,6 +69,9 @@ Inventory from uv.lock and distribution metadata. Includes development, audit an
 | uvicorn | 0.55.0 | BSD-3-Clause |
 | uv | 0.13.15 | MIT OR Apache-2.0 |
 | uv-build | 0.13.15 | MIT OR Apache-2.0 |
+
+sqlean-py bundles SQLite and optional extensions, which stay disabled. Only `--stdio`
+uses it. The container images leave it out. It was added after the release audit below.
 
 The runtime also uses CPython, SQLite and Alpine Linux. Run apk info -vv
 in the image and inspect the license fields in /lib/apk/db/installed.

@@ -5,6 +5,7 @@ import os
 import secrets
 import sys
 import time
+from collections.abc import Sequence
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -75,7 +76,9 @@ def main() -> None:
     uvicorn.run(app, host="0.0.0.0", port=port, proxy_headers=False, access_log=False, ws="none")
 
 
-def prepare_local_security(data: Path, security_dir: Path) -> Path:
+def prepare_local_security(
+    data: Path, security_dir: Path, projects: Sequence[str] = ("demo",)
+) -> Path:
     os.umask(0o077)
     security_dir.mkdir(mode=0o700, exist_ok=True)
     if (
@@ -102,13 +105,13 @@ def prepare_local_security(data: Path, security_dir: Path) -> Path:
                     subject="local",
                     client_id="local",
                     tools=list(KNOWLEDGE_SCOPES),
-                    objects={name: ["demo"] for name in KNOWLEDGE_SCOPES},
+                    objects={name: list(projects) for name in KNOWLEDGE_SCOPES},
                 ),
                 dict(
                     subject="local",
                     client_id="reader",
                     tools=reads,
-                    objects={name: ["demo"] for name in reads},
+                    objects={name: list(projects) for name in reads},
                 ),
             ]
         )

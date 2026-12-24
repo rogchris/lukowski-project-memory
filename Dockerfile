@@ -13,7 +13,7 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
 WORKDIR /build
 COPY pyproject.toml uv.lock README.md LICENSE NOTICE THIRD_PARTY_NOTICES.md ./
 COPY src/ src/
-RUN uv sync --locked --no-default-groups --no-editable --no-managed-python
+RUN uv sync --locked --no-default-groups --no-editable --no-install-package sqlean-py --no-managed-python
 
 FROM python AS runtime
 ENV PATH="/opt/venv/bin:${PATH}" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1

@@ -10,6 +10,7 @@ from collections.abc import Callable
 from contextlib import asynccontextmanager, closing
 from datetime import UTC, datetime
 from pathlib import Path
+from types import ModuleType
 from typing import Annotated, Literal
 from uuid import uuid4
 
@@ -146,8 +147,9 @@ def _entry(row: sqlite3.Row, text: str) -> Entry:
 
 
 class Store:
-    def __init__(self, directory: Path) -> None:
+    def __init__(self, directory: Path, driver: ModuleType = sqlite3) -> None:
         self.path = directory / "knowledge.sqlite3"
+        self._driver = driver
 
     def initialize(self) -> None:
         directory = self.path.parent
@@ -173,12 +175,12 @@ class Store:
                     raise ValueError
             with closing(self.connect()) as db:
                 db.executescript(_SCHEMA)
-        except (OSError, sqlite3.Error, ValueError):
+        except (OSError, self._driver.Error, ValueError):
             raise ConfigurationError("Invalid knowledge store or FTS5 unavailable.") from None
 
     def connect(self) -> sqlite3.Connection:
-        db = sqlite3.connect(f"{self.path.as_uri()}?mode=rw", uri=True, timeout=1.0)
-        db.row_factory = sqlite3.Row
+        db = self._driver.connect(f"{self.path.as_uri()}?mode=rw", uri=True, timeout=1.0)
+        db.row_factory = self._driver.Row
         db.execute("PRAGMA foreign_keys = ON")
         # SQLite applies this connection-local limit without truncating existing data.
         page_size = db.execute("PRAGMA page_size").fetchone()[0]
@@ -312,8 +314,10 @@ class Store:
             return Results(project=data.project, entries=entries)
 
 
-def make_knowledge_module(directory: Path, *, origin: Callable[[], str | None]) -> Module:
-    store = Store(directory)
+def make_knowledge_module(
+    directory: Path, *, origin: Callable[[], str | None], driver: ModuleType = sqlite3
+) -> Module:
+    store = Store(directory, driver)
 
     async def add(data: AddInput) -> Receipt:
         author = origin()
@@ -321,8 +325,8 @@ def make_knowledge_module(directory: Path, *, origin: Callable[[], str | None]) 
             raise ToolFailure(Outcome.NOT_FOUND)
         try:
             return await asyncio.to_thread(store.add, data, author)
-        except sqlite3.Error as error:
-            if getattr(error, "sqlite_errorcode", None) == sqlite3.SQLITE_FULL:
+        except driver.Error as error:
+            if getattr(error, "sqlite_errorcode", None) == driver.SQLITE_FULL:
                 raise ToolFailure(Outcome.LIMIT_EXCEEDED) from None
             raise
 
