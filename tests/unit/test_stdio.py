@@ -21,6 +21,7 @@ from lukowski_project_memory.transports import stdio
         ["--stdio", "--project", "shop", "--data-dir", "relative"],
         ["--stdio", "--project", "shop", "--read"],
         ["--stdio", "--project", "shop", "--http"],
+        ["--stdio", "--project", "shop", "--propose", "--read-only"],
     ],
 )
 def test_invalid_options_never_start_a_server(
@@ -37,7 +38,7 @@ def test_options_select_projects_and_access(tmp_path: Path) -> None:
         ["--stdio", "--project", "a", "--project", "b", "--project", "a", "--read-only"]
         + ["--data-dir", str(tmp_path)]
     )
-    assert (args.project, args.read_only, args.data_dir) == (["a", "b"], True, tmp_path)
+    assert (args.project, args.role, args.data_dir) == (["a", "b"], "reader", tmp_path)
     with pytest.raises(SystemExit):
         stdio.parse(["--stdio", *(f"--project=p{n}" for n in range(17))])
 

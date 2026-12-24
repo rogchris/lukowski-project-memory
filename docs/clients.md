@@ -9,6 +9,7 @@ for Claude Code, Codex and Cursor. Other clients need the same command and argum
 | --- | --- |
 | `--stdio` | Serve one local client over stdin and stdout. |
 | `--project NAME` | Project this client may use. Repeat it for up to 16 projects. Other names are refused. |
+| `--propose` | Replace `knowledge_add` with `knowledge_propose`. New entries wait for a person. |
 | `--read-only` | Hide `knowledge_add` and reject calls to it. |
 | `--data-dir PATH` | Absolute storage directory. The default is `$XDG_DATA_HOME/lukowski-project-memory`, or `~/.local/share/lukowski-project-memory`. |
 
@@ -16,9 +17,26 @@ Several clients can run at the same time on one directory. It must belong to you
 mode 0700 and holds the database, the audit log and its key. Back up all three together
 while no client is running.
 
-`--read-only` and `--project` limit what a client can do through MCP. They do not
+### Approve proposals
+
+Run `lukowski-project-memory review` in a terminal to approve, reject or skip each pending
+proposal. A replacement is shown with the entry it replaces. `--project` limits the review to one
+project and `--list` only prints. Use the same `--data-dir` as the clients.
+
+- Proposals do not appear in search, context or lookups before approval.
+- An approved entry keeps its id. The audit log records each decision without its text.
+- A rejected proposal stays rejected when an agent submits the same text again.
+- A project holds up to 100 pending proposals.
+- Control characters in proposed text are shown as escapes.
+
+The review refuses to run without a terminal. That stops an accidental run by an agent, not a
+determined one. See the next section.
+
+### What the options do not protect
+
+`--propose`, `--read-only` and `--project` limit what a client can do through MCP. They do not
 isolate programs running under your account. An agent with shell access can open the
-files or start a second server with other options. Use separate accounts or the HTTP
+files, start a second server with other options or drive the review from a simulated terminal. Use separate accounts or the HTTP
 service when you need that boundary.
 
 Each server process allows a burst of 12 requests, then 30 per minute. A client that exceeds

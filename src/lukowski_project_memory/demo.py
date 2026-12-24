@@ -56,4 +56,6 @@ if __name__ == "__main__":
         raise SystemExit("Choose plan or review.")
     reader = sys.argv[1] == "review"
     origin = "http://127.0.0.1:" + os.environ.get("LUKOWSKI_PROJECT_MEMORY_PORT", "8765")
-    asyncio.run(handoff(origin + "/mcp", issue_token(origin, reader), reader))
+    asyncio.run(
+        handoff(origin + "/mcp", issue_token(origin, "reader" if reader else "writer"), reader)
+    )

@@ -52,7 +52,9 @@ jobs:
           uv run --locked --no-sync pytest
 
       - name: Verify persistent stdio memory
-        run: uv run --locked --no-sync python examples/stdio-smoke.py .venv/bin/lukowski-project-memory
+        run: |
+          uv run --locked --no-sync python examples/stdio-smoke.py .venv/bin/lukowski-project-memory
+          uv run --locked --no-sync python examples/approval-smoke.py .venv/bin/lukowski-project-memory
 
       - name: Audit locked runtime and development dependencies
         run: |
@@ -106,3 +108,4 @@ jobs:
           uv sync --locked --python '${{ matrix.python }}'
           uv run --locked --no-sync pytest
           uv run --locked --no-sync python examples/stdio-smoke.py .venv/bin/lukowski-project-memory
+          uv run --locked --no-sync python examples/approval-smoke.py .venv/bin/lukowski-project-memory

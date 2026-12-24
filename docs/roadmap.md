@@ -3,7 +3,7 @@
 The first preview focuses on one handoff between a writer and a reader.
 The release scope is frozen. Only verification, documentation and fixes to
 existing behavior belong in this milestone.
-One exception is the persistent `--stdio` mode for everyday local use.
+Exceptions are the persistent `--stdio` mode for everyday local use and human approval of proposals.
 
 ## Before distribution
 

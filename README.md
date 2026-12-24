@@ -20,6 +20,9 @@ A planner records why exports use UTC. Tomorrow a reviewer can check that decisi
 without receiving the original chat or permission to write. SQLite stores the notes
 and searches them locally. No embedding service, model account or separate database is required.
 
+**Pull requests for your agents' memory.** Agents propose decisions, you approve them, and
+no tool can edit or delete what was approved. Corrections replace an entry and keep the old one.
+
 **Preview candidate · 0.1.0.** Licensed under [Apache 2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Quick start
@@ -30,7 +33,7 @@ Pick a project name and add the server to your client. No Docker, account or API
 **Claude Code**
 
 ```sh
-claude mcp add project-memory -- uvx --from git+https://github.com/rogchris/lukowski-project-memory lukowski-project-memory --stdio --project my-app
+claude mcp add project-memory -- uvx --from git+https://github.com/rogchris/lukowski-project-memory lukowski-project-memory --stdio --project my-app --propose
 ```
 
 **Codex** in `~/.codex/config.toml`
@@ -38,7 +41,7 @@ claude mcp add project-memory -- uvx --from git+https://github.com/rogchris/luko
 ```toml
 [mcp_servers.project-memory]
 command = "uvx"
-args = ["--from", "git+https://github.com/rogchris/lukowski-project-memory", "lukowski-project-memory", "--stdio", "--project", "my-app"]
+args = ["--from", "git+https://github.com/rogchris/lukowski-project-memory", "lukowski-project-memory", "--stdio", "--project", "my-app", "--propose"]
 ```
 
 **Cursor** in `.cursor/mcp.json`
@@ -48,15 +51,30 @@ args = ["--from", "git+https://github.com/rogchris/lukowski-project-memory", "lu
   "mcpServers": {
     "project-memory": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/rogchris/lukowski-project-memory", "lukowski-project-memory", "--stdio", "--project", "my-app"]
+      "args": ["--from", "git+https://github.com/rogchris/lukowski-project-memory", "lukowski-project-memory", "--stdio", "--project", "my-app", "--propose"]
     }
   }
 }
 ```
 
-Clients that use the same project name share the same memory. Add `--read-only` for a
-reviewer that may look up decisions but not record any. Notes stay in
-`~/.local/share/lukowski-project-memory` after the client exits.
+**Decide what counts.** With `--propose`, agents suggest decisions. Nothing they suggest
+reaches another agent until you approve it in a terminal.
+
+```sh
+uvx --from git+https://github.com/rogchris/lukowski-project-memory lukowski-project-memory review
+```
+
+```text
+[1/1] decision for project my-app, proposed 2026-12-24T12:40:00.000+00:00
+  | Export timestamps
+  |
+  | Use UTC so reports agree across time zones.
+[a]pprove, [r]eject, [s]kip or [q]uit?
+```
+
+Leave out `--propose` to let a client save directly. Use `--read-only` instead for a
+reviewer that may only look up decisions. Clients that use the same project name share
+the same memory. It stays in `~/.local/share/lukowski-project-memory` after they exit.
 See [all options and limits](docs/clients.md#local-stdio).
 
 The first start downloads the dependencies. If your client times out, run the `uvx`
@@ -68,8 +86,8 @@ To run a shared HTTP service with your own token issuer, see the
 
 ## Try the HTTP handoff in Docker
 
-This demo shows token checks and project grants over Streamable HTTP. Use Docker with Linux containers and Compose v2 or later with
-`--wait` support. The first build downloads dependencies. Port 8765 must be free.
+This demo shows token checks and project grants over Streamable HTTP.
+Use Docker with Linux containers and Compose v2 or later with `--wait` support. The first build downloads dependencies. Port 8765 must be free.
 
 Install from a checkout. The preview uses a source build.
 

@@ -7,6 +7,7 @@ import sys
 import time
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Literal
 from urllib.request import urlopen
 
 import jwt
@@ -16,7 +17,11 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from jwt.algorithms import RSAAlgorithm
 
 from lukowski_project_memory.config import Settings
-from lukowski_project_memory.modules.knowledge.module import KNOWLEDGE_SCOPES, make_knowledge_module
+from lukowski_project_memory.modules.knowledge.module import (
+    KNOWLEDGE_SCOPES,
+    PROPOSAL_SCOPES,
+    make_knowledge_module,
+)
 from lukowski_project_memory.security.files import read_private
 from lukowski_project_memory.security.runtime import request_origin
 from lukowski_project_memory.transports.http import make_http_app
@@ -25,15 +30,23 @@ TEMP = Path("/tmp/brain")
 DATA = Path("/data")
 ISSUER = "https://local.invalid"
 
+type Role = Literal["writer", "reader", "proposer"]
+_ROLES: dict[str, tuple[str, str]] = {
+    "writer": ("local", "knowledge.read knowledge.write"),
+    "reader": ("reader", "knowledge.read"),
+    "proposer": ("proposer", "knowledge.read knowledge.propose"),
+}
 
-def issue_token(origin: str, reader: bool, *, signing_key: Path | None = None) -> str:
+
+def issue_token(origin: str, role: Role, *, signing_key: Path | None = None) -> str:
+    client_id, scope = _ROLES[role]
     now = int(time.time())
     claims = dict(
         iss=ISSUER,
         aud=origin + "/mcp",
         sub="local",
-        client_id="reader" if reader else "local",
-        scope="knowledge.read" if reader else "knowledge.read knowledge.write",
+        client_id=client_id,
+        scope=scope,
         jti=secrets.token_hex(16),
         iat=now,
         exp=now + 600,
@@ -59,7 +72,7 @@ def main() -> None:
             assert response.status == 200
         return
     if sys.argv[1:] in (["token"], ["token", "reader"]):
-        print(issue_token(origin, sys.argv[-1] == "reader"))
+        print(issue_token(origin, "reader" if sys.argv[-1] == "reader" else "writer"))
         return
     if sys.argv[1:]:
         raise SystemExit("Expected check, token or no arguments")
@@ -77,7 +90,11 @@ def main() -> None:
 
 
 def prepare_local_security(
-    data: Path, security_dir: Path, projects: Sequence[str] = ("demo",)
+    data: Path,
+    security_dir: Path,
+    projects: Sequence[str] = ("demo",),
+    *,
+    proposer: bool = False,
 ) -> Path:
     os.umask(0o077)
     security_dir.mkdir(mode=0o700, exist_ok=True)
@@ -98,21 +115,19 @@ def prepare_local_security(
     public = json.loads(RSAAlgorithm.to_jwk(key.public_key()))
     (security_dir / "jwks").write_text(json.dumps({"keys": [{**public, "kid": "local"}]}))
     reads = [name for name, scope in KNOWLEDGE_SCOPES.items() if scope == "knowledge.read"]
+    grants = {"local": list(KNOWLEDGE_SCOPES), "reader": reads}
+    if proposer:
+        grants = {"proposer": [*reads, *PROPOSAL_SCOPES]}
     (security_dir / "grants").write_text(
         json.dumps(
             [
                 dict(
                     subject="local",
-                    client_id="local",
-                    tools=list(KNOWLEDGE_SCOPES),
-                    objects={name: list(projects) for name in KNOWLEDGE_SCOPES},
-                ),
-                dict(
-                    subject="local",
-                    client_id="reader",
-                    tools=reads,
-                    objects={name: list(projects) for name in reads},
-                ),
+                    client_id=client_id,
+                    tools=tools,
+                    objects={name: list(projects) for name in tools},
+                )
+                for client_id, tools in grants.items()
             ]
         )
     )
