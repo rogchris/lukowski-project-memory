@@ -15,13 +15,15 @@
 [![Experimental container: Cosign signed](https://img.shields.io/badge/Experimental%20container-Cosign%20signed-blue)](https://github.com/rogchris/lukowski-project-memory/releases/tag/container-v0.1.0-experimental.1)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
+**Pull requests for your agents' memory.** Agents propose decisions, you approve them, and
+no tool can edit or delete what was approved. Corrections replace an entry and keep the old one.
+
+<img src="docs/assets/approval.gif" width="740" alt="An agent proposes a decision. A second agent does not see it. A person approves it with the review command. Now the second agent sees it.">
+
 Lukowski Project Memory is a product by Lukowski. It is a self-hosted MCP server for developers who switch between agents.
 A planner records why exports use UTC. Tomorrow a reviewer can check that decision
 without receiving the original chat or permission to write. SQLite stores the notes
 and searches them locally. No embedding service, model account or separate database is required.
-
-**Pull requests for your agents' memory.** Agents propose decisions, you approve them, and
-no tool can edit or delete what was approved. Corrections replace an entry and keep the old one.
 
 **Preview candidate · 0.1.0.** Licensed under [Apache 2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md).
 
