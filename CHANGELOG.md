@@ -7,6 +7,7 @@
 - Mail text is extracted from nested HTML alternatives, HTML without a closing head tag and
   ISO-8859-15 content. Words in adjacent headings and similar blocks stay separate.
 - Cold volume archives accept the SQLite rollback journal left by an interrupted write.
+- The container image includes the pending Alpine fixes for busybox, krb5, SQLite and ssl_client.
 
 ## Unreleased (0.1.0)
 
