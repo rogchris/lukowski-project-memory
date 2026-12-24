@@ -102,7 +102,7 @@ jobs:
           trivy --version > trivy-db.txt
           sha256sum runtime-inventory.txt image.cdx.json scan.json trivy-db.txt sqlite.txt image-id.txt source-commit.txt > SHA256SUMS
 
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: success()
         with:
           name: alpine-qualification-${{ matrix.arch }}
