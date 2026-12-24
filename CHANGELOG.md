@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- New `--stdio` mode keeps project memory between sessions without Docker or a token issuer.
+  Choose projects with `--project`, a reviewer with `--read-only` and storage with `--data-dir`.
+- New `--propose` option holds entries from agents until a person approves them with
+  `lukowski-project-memory review`. The database gains one table. Older versions ignore it.
+- Python 3.12, 3.13 and 3.14 are supported. `--stdio` brings a patched SQLite when Python's own is older.
+- The MCP Registry entry starts `--stdio` instead of the temporary Glama demo.
 - Search now finds words written with a leading `#` or `+`, such as `#42`.
 - A malformed or oversized MIME message no longer blocks listing or searching a mail folder.
 - Mail text is extracted from nested HTML alternatives, HTML without a closing head tag and

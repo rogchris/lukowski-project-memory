@@ -11,7 +11,7 @@ maintainers = [{ name = "Chris (rogchris)" }]
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
-requires-python = ">=3.12.16,<3.13"
+requires-python = ">=3.12,<3.15"
 dependencies = [
     "anyio==4.16.0",
     "jsonschema==4.26.0",
@@ -19,6 +19,7 @@ dependencies = [
     "pydantic==2.14.4",
     "PyJWT[crypto]==2.15.1",
     "referencing==0.37.0",
+    "sqlean.py==3.55.0",
     "starlette==1.10.0",
     "uvicorn==0.55.0",
 ]

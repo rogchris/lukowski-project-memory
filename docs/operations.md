@@ -177,7 +177,9 @@ It cannot authenticate the creator or establish the safety of SQLite content.
 ### SQLite security and backup trust
 
 Native installations use the SQLite library supplied by Python or its
-distribution. The Python wheel does not contain SQLite. Before opening an
+distribution. The exception is `--stdio`. It checks that library at startup and
+switches to the SQLite 3.55.0 build in `sqlean.py` when the fix is missing.
+For the HTTP service and the offline tools, before opening an
 existing knowledge database, confirm the vendor has applied the
 [November 2026 FTS5 fix](https://sqlite.org/src/info/02e598c973). Check
 the linked runtime with the Python command below. Distribution backports
@@ -198,6 +200,7 @@ running offline review or backup tools still crosses a file trust boundary.
 | Installation | Required evidence before use |
 | --- | --- |
 | Alpine container or Compose built from the current pins | The qualified candidate on AMD64 and ARM64 uses Alpine v3.25 sqlite-libs 3.54.1-r0. A fix was not verified. Wait for a vendor-fixed Stable package, update the pins as needed, and verify the loaded library on both images. |
+| Local `--stdio` server | None. An unpatched runtime is replaced or refused at startup. |
 | Native source checkout, operator-managed service or installed wheel | Check the exact Python interpreter used by the app and any offline tools. Require upstream 3.55.0 or a later release carrying the fix, or documented vendor evidence of an equivalent backport. Also verify FTS5 is enabled. |
 
 For a public preview, apply the runtime requirement before opening any LPM

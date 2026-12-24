@@ -10,6 +10,7 @@ from collections.abc import Callable
 from contextlib import asynccontextmanager, closing
 from datetime import UTC, datetime
 from pathlib import Path
+from types import ModuleType
 from typing import Annotated, Literal
 from uuid import uuid4
 
@@ -27,6 +28,9 @@ KNOWLEDGE_SCOPES = {
     "knowledge_get": "knowledge.read",
     "project_context": "knowledge.read",
 }
+
+# Registered only for clients whose entries need a person's approval.
+PROPOSAL_SCOPES = {"knowledge_propose": "knowledge.propose"}
 
 type Kind = Literal["knowledge", "decision", "progress"]
 type Query = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
@@ -146,8 +150,9 @@ def _entry(row: sqlite3.Row, text: str) -> Entry:
 
 
 class Store:
-    def __init__(self, directory: Path) -> None:
+    def __init__(self, directory: Path, driver: ModuleType = sqlite3) -> None:
         self.path = directory / "knowledge.sqlite3"
+        self._driver = driver
 
     def initialize(self) -> None:
         directory = self.path.parent
@@ -173,12 +178,12 @@ class Store:
                     raise ValueError
             with closing(self.connect()) as db:
                 db.executescript(_SCHEMA)
-        except (OSError, sqlite3.Error, ValueError):
+        except (OSError, self._driver.Error, ValueError):
             raise ConfigurationError("Invalid knowledge store or FTS5 unavailable.") from None
 
     def connect(self) -> sqlite3.Connection:
-        db = sqlite3.connect(f"{self.path.as_uri()}?mode=rw", uri=True, timeout=1.0)
-        db.row_factory = sqlite3.Row
+        db = self._driver.connect(f"{self.path.as_uri()}?mode=rw", uri=True, timeout=1.0)
+        db.row_factory = self._driver.Row
         db.execute("PRAGMA foreign_keys = ON")
         # SQLite applies this connection-local limit without truncating existing data.
         page_size = db.execute("PRAGMA page_size").fetchone()[0]
@@ -312,19 +317,34 @@ class Store:
             return Results(project=data.project, entries=entries)
 
 
-def make_knowledge_module(directory: Path, *, origin: Callable[[], str | None]) -> Module:
-    store = Store(directory)
+def make_knowledge_module(
+    directory: Path,
+    *,
+    origin: Callable[[], str | None],
+    driver: ModuleType = sqlite3,
+    proposals: bool = False,
+) -> Module:
+    from .proposals import ProposalReceipt, Proposals
 
-    async def add(data: AddInput) -> Receipt:
+    store = Store(directory, driver)
+    queue = Proposals(store)
+
+    async def save[Result](write: Callable[[AddInput, str], Result], data: AddInput) -> Result:
         author = origin()
         if author is None:
             raise ToolFailure(Outcome.NOT_FOUND)
         try:
-            return await asyncio.to_thread(store.add, data, author)
-        except sqlite3.Error as error:
-            if getattr(error, "sqlite_errorcode", None) == sqlite3.SQLITE_FULL:
+            return await asyncio.to_thread(write, data, author)
+        except driver.Error as error:
+            if getattr(error, "sqlite_errorcode", None) == driver.SQLITE_FULL:
                 raise ToolFailure(Outcome.LIMIT_EXCEEDED) from None
             raise
+
+    async def add(data: AddInput) -> Receipt:
+        return await save(store.add, data)
+
+    async def propose(data: AddInput) -> ProposalReceipt:
+        return await save(queue.propose, data)
 
     async def search(data: SearchInput) -> Results:
         return await asyncio.to_thread(store.search, data)
@@ -338,7 +358,7 @@ def make_knowledge_module(directory: Path, *, origin: Callable[[], str | None]) 
     @asynccontextmanager
     async def open_knowledge():
         await asyncio.to_thread(store.initialize)
-        yield (
+        tools = (
             Tool(
                 "knowledge_add",
                 "Append a project entry. Reuse the same request_key for retries.",
@@ -374,5 +394,21 @@ def make_knowledge_module(directory: Path, *, origin: Callable[[], str | None]) 
                 object_key=lambda data: data.project,
             ),
         )
+        if proposals:
+            await asyncio.to_thread(queue.initialize)
+            tools += (
+                Tool(
+                    "knowledge_propose",
+                    "Suggest a project entry. It takes effect only after a person approves it. "
+                    "Reuse the same request_key for retries.",
+                    AddInput,
+                    ProposalReceipt,
+                    propose,
+                    object_key=lambda data: data.project,
+                    read_only=False,
+                    idempotent=True,
+                ),
+            )
+        yield tools
 
     return Module("knowledge", open_knowledge)

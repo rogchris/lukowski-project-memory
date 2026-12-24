@@ -1,4 +1,56 @@
-# Two ways to test the handoff
+# Connect clients
+
+## Local stdio
+
+The client starts the server as a child process. See the [quick start](../README.md#quick-start)
+for Claude Code, Codex and Cursor. Other clients need the same command and arguments.
+
+| Option | Effect |
+| --- | --- |
+| `--stdio` | Serve one local client over stdin and stdout. |
+| `--project NAME` | Project this client may use. Repeat it for up to 16 projects. Other names are refused. |
+| `--propose` | Replace `knowledge_add` with `knowledge_propose`. New entries wait for a person. |
+| `--read-only` | Hide `knowledge_add` and reject calls to it. |
+| `--data-dir PATH` | Absolute storage directory. The default is `$XDG_DATA_HOME/lukowski-project-memory`, or `~/.local/share/lukowski-project-memory`. |
+
+Several clients can run at the same time on one directory. It must belong to you with
+mode 0700 and holds the database, the audit log and its key. Back up all three together
+while no client is running.
+
+### Approve proposals
+
+Run `lukowski-project-memory review` in a terminal to approve, reject or skip each pending
+proposal. A replacement is shown with the entry it replaces. `--project` limits the review to one
+project and `--list` only prints. Use the same `--data-dir` as the clients.
+
+- Proposals do not appear in search, context or lookups before approval.
+- An approved entry keeps its id. The audit log records each decision without its text.
+- A rejected proposal stays rejected when an agent submits the same text again.
+- A project holds up to 100 pending proposals.
+- Control characters in proposed text are shown as escapes.
+
+The review refuses to run without a terminal. That stops an accidental run by an agent, not a
+determined one. See the next section.
+
+### What the options do not protect
+
+`--propose`, `--read-only` and `--project` limit what a client can do through MCP. They do not
+isolate programs running under your account. An agent with shell access can open the
+files, start a second server with other options or drive the review from a simulated terminal. Use separate accounts or the HTTP
+service when you need that boundary.
+
+Each server process allows a burst of 12 requests, then 30 per minute. A client that exceeds
+this receives `Request limit exceeded` and can retry after a few seconds.
+
+Python 3.12, 3.13 and 3.14 are supported on Linux. The server uses Python's own SQLite
+if it carries the [required fix](operations.md#sqlite-security-and-backup-trust) and the
+`sqlean.py` build of SQLite 3.55.0 otherwise. macOS is untested. Native Windows is unsupported.
+
+To check an installation from a checkout, run this with a temporary directory.
+
+```sh
+uv run --locked python examples/stdio-smoke.py .venv/bin/lukowski-project-memory
+```
 
 ## Python MCP SDK 2.3.0
 
