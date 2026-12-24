@@ -84,3 +84,17 @@ def test_bad_archive_rejected(filename, mode, size):
     stream.seek(0)
     with pytest.raises(ValueError, match="Unexpected archive"):
         validate(stream)
+
+
+def test_archive_accepts_leftover_rollback_journal():
+    validate = runpy.run_path(str(Path(__file__).parents[2] / "examples/volume.py"))["validate"]
+    stream = io.BytesIO()
+    with tarfile.open(fileobj=stream, mode="w") as archive:
+        for name in ("knowledge.sqlite3", "knowledge.sqlite3-journal", "audit-key", "audit.jsonl"):
+            item = tarfile.TarInfo(name)
+            item.uid = item.gid = 10001
+            item.mode = 0o600
+            item.size = 32
+            archive.addfile(item, io.BytesIO(bytes(32)))
+    stream.seek(0)
+    validate(stream)

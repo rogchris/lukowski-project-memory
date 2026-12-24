@@ -8,7 +8,11 @@ from pathlib import Path
 from typing import BinaryIO
 
 REQUIRED = {"knowledge.sqlite3", "audit-key", "audit.jsonl"}
-ALLOWED = REQUIRED | {"knowledge.sqlite3-shm", "knowledge.sqlite3-wal"}
+ALLOWED = REQUIRED | {
+    "knowledge.sqlite3-journal",
+    "knowledge.sqlite3-shm",
+    "knowledge.sqlite3-wal",
+}
 
 
 def validate(source: BinaryIO) -> None:

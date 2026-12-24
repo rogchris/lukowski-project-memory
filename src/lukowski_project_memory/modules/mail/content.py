@@ -13,7 +13,25 @@ MAX_PARTS = 64
 MAX_DEPTH = 8
 MAX_ATTACHMENT = 64 * 1024
 _HIDDEN = {"script", "style", "head", "template", "iframe", "object", "svg", "math"}
-_BLOCK = {"address", "br", "div", "h1", "h2", "li", "p", "section", "td", "tr"}
+_BLOCK = set(
+    "address article blockquote br dd div dl dt footer h1 h2 h3 h4 h5 h6 header hr li main ol p "
+    "pre section table td th tr ul".split()
+)
+# Untrusted charset labels cannot select arbitrary Python codecs.
+_CHARSETS = {"utf-8", "ascii", "us-ascii", "iso-8859-1", "iso-8859-15", "windows-1252"}
+
+
+class _TolerantPolicy(policy.EmailPolicy):
+    """Keep the raw value when the standard parser crashes on a malformed header."""
+
+    def header_fetch_parse(self, name: str, value: str) -> str:
+        try:
+            return super().header_fetch_parse(name, value)
+        except Exception:
+            return "".join(value.splitlines())
+
+
+_POLICY = _TolerantPolicy()
 
 
 class UnsupportedAttachment(Exception):
@@ -27,6 +45,9 @@ class HtmlText(HTMLParser):
         self.fragments: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "body" and self.hidden == ["head"]:
+            # HTML allows the closing head tag to be omitted.
+            self.hidden.clear()
         if tag in _HIDDEN:
             self.hidden.append(tag)
         elif not self.hidden and tag in _BLOCK:
@@ -66,7 +87,7 @@ def parse(raw: bytes, *, headers_only: bool = False) -> EmailMessage:
         return EmailMessage(*args, **kwargs)
 
     try:
-        message = BytesParser(_class=factory, policy=policy.default).parsebytes(
+        message = BytesParser(_class=factory, policy=_POLICY).parsebytes(
             raw,
             headersonly=headers_only,
         )
@@ -123,7 +144,7 @@ def _decode(part: EmailMessage, *, strict: bool = False) -> str:
             raise UnsupportedAttachment
         if len(payload) > MAX_ATTACHMENT:
             raise MailLimit
-        if charset.lower() not in {"utf-8", "ascii", "us-ascii", "iso-8859-1", "windows-1252"}:
+        if charset.lower() not in _CHARSETS:
             raise UnsupportedAttachment
         try:
             text = payload.decode(charset)
@@ -133,8 +154,7 @@ def _decode(part: EmailMessage, *, strict: bool = False) -> str:
             raise UnsupportedAttachment
         return clean(text)
 
-    # Untrusted charset labels cannot select arbitrary Python codecs.
-    if charset.lower() not in {"utf-8", "ascii", "us-ascii", "iso-8859-1", "windows-1252"}:
+    if charset.lower() not in _CHARSETS:
         charset = "utf-8"
     return clean(payload.decode(charset, errors="replace"))
 
@@ -148,7 +168,15 @@ def body_text(message: EmailMessage) -> str:
             children = list(part.iter_parts())
             for content_type in ("text/plain", "text/html"):
                 for child in children:
-                    if child.get_content_type() == content_type and (text := extract(child)):
+                    if child.get_content_type() == content_type:
+                        text = extract(child)
+                        if text.strip():
+                            return text
+            # HTML with inline images is commonly nested in multipart/related.
+            for child in children:
+                if child.get_content_maintype() == "multipart":
+                    text = extract(child)
+                    if text.strip():
                         return text
             return ""
         if part.get_content_maintype() == "multipart":
@@ -169,6 +197,7 @@ def attachment_text(part: EmailMessage) -> str:
     declaration = part["Content-Type"]
     if (
         declaration is None
+        or not hasattr(declaration, "defects")
         or declaration.defects
         or declaration.maintype != "text"
         or declaration.subtype != "plain"

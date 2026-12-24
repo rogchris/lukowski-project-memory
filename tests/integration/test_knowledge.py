@@ -85,6 +85,17 @@ def test_persistence_search_bounds_and_concurrent_retries(tmp_path: Path) -> Non
     asyncio.run(asyncio.wait_for(run(), 5))
 
 
+def test_search_finds_words_with_leading_symbols(tmp_path: Path) -> None:
+    tmp_path.chmod(0o700)
+    store = Store(tmp_path)
+    store.initialize()
+    body = "Fixes #42 for #release, call +49."
+    store.add(AddInput(**{**NOTE, "title": "Symbols", "body": body}), "synthetic-author")
+    for query in ("#42", "42", "#release", "release", "+49", "49", "fixes #42"):
+        assert len(store.search(SearchInput(project="demo", query=query)).entries) == 1, query
+    assert not store.search(SearchInput(project="demo", query="4")).entries
+
+
 def test_store_rejects_nonprivate_or_linked_database(tmp_path: Path) -> None:
     store = Store(tmp_path)
     tmp_path.chmod(0o755)

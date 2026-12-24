@@ -474,3 +474,25 @@ def test_large_mail_body_search_reports_incomplete_coverage(mail_hub) -> None:
             assert result.structured_content["partial"] is True
 
     asyncio.run(asyncio.wait_for(run(), 8))
+
+
+def test_hostile_messages_do_not_block_the_folder(mail_hub) -> None:
+    issuer, peer, build = mail_hub
+    peer.records[11] = (
+        b"From: %@[)a\r\nSubject: Hostile\r\nContent-Type: multipart/mixed; boundary=a\r\n\r\n"
+        + b"--a\r\n\r\nx\r\n" * 65
+        + b"--a--\r\n"
+    )
+
+    async def run() -> None:
+        app = build()
+        async with lifespan(app), connect(issuer, app) as client:
+            listed = await call(client, "mail_search", {"folder": "inbox"})
+            assert not listed.is_error
+            assert [row["uid"] for row in listed.structured_content["messages"]] == [12, 11, 8]
+            found = await call(client, "mail_search", {"folder": "inbox", "body": "quarterly"})
+            assert not found.is_error
+            assert [row["uid"] for row in found.structured_content["messages"]] == [12, 8]
+            assert found.structured_content["partial"] is True
+
+    asyncio.run(asyncio.wait_for(run(), 8))

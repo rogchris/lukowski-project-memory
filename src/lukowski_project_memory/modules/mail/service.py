@@ -278,7 +278,12 @@ def _matches(
     if "body" in terms:
         if header.size > _MAX_BODY_SEARCH:
             return None, True
-        text = content.body_text(content.parse(client.message(header)))
+        raw = client.message(header)
+        try:
+            text = content.body_text(content.parse(raw))
+        except (MailLimit, MailUnavailable):
+            # One unparseable message must not block the rest of the folder.
+            return None, True
         if terms["body"] not in _normalized(text):
             return None, False
     return row, False
