@@ -1,6 +1,6 @@
 <!-- mcp-name: io.github.rogchris/lukowski-project-memory -->
 
-<img src="docs/assets/logo.svg" width="82" alt="Lukowski Project Memory logo">
+<img src="https://raw.githubusercontent.com/rogchris/lukowski-project-memory/main/docs/assets/logo.svg" width="82" alt="Lukowski Project Memory logo">
 
 # Lukowski Project Memory
 
@@ -8,24 +8,24 @@
 
 [![CI](https://github.com/rogchris/lukowski-project-memory/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rogchris/lukowski-project-memory/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/lukowski-project-memory)](https://pypi.org/project/lukowski-project-memory/)
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-354875)](pyproject.toml)
+[![Python 3.12 to 3.14](https://img.shields.io/badge/Python-3.12%20to%203.14-354875)](https://github.com/rogchris/lukowski-project-memory/blob/main/pyproject.toml)
 [![Lukowski Project Memory MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/rogchris/lukowski-project-memory/badges/score.svg)](https://glama.ai/mcp/servers/rogchris/lukowski-project-memory)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/rogchris/lukowski-project-memory/blob/main/LICENSE)
 [![GHCR: experimental](https://img.shields.io/badge/GHCR-experimental-orange)](https://github.com/rogchris/lukowski-project-memory/releases/tag/container-v0.1.0-experimental.1)
 [![Experimental container: Cosign signed](https://img.shields.io/badge/Experimental%20container-Cosign%20signed-blue)](https://github.com/rogchris/lukowski-project-memory/releases/tag/container-v0.1.0-experimental.1)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/rogchris/lukowski-project-memory/blob/main/CONTRIBUTING.md)
 
 **Pull requests for your agents' memory.** Agents propose decisions, you approve them, and
 no tool can edit or delete what was approved. Corrections replace an entry and keep the old one.
 
-<img src="docs/assets/approval.gif" width="740" alt="An agent proposes a decision. A second agent does not see it. A person approves it with the review command. Now the second agent sees it.">
+<img src="https://raw.githubusercontent.com/rogchris/lukowski-project-memory/main/docs/assets/approval.gif" width="740" alt="An agent proposes a decision. A second agent does not see it. A person approves it with the review command. Now the second agent sees it.">
 
 Lukowski Project Memory is a product by Lukowski. It is a self-hosted MCP server for developers who switch between agents.
 A planner records why exports use UTC. Tomorrow a reviewer can check that decision
 without receiving the original chat or permission to write. SQLite stores the notes
 and searches them locally. No embedding service, model account or separate database is required.
 
-**Preview candidate · 0.1.0.** Licensed under [Apache 2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md).
+**Public preview.** Licensed under [Apache 2.0](https://github.com/rogchris/lukowski-project-memory/blob/main/LICENSE). See [third-party notices](https://github.com/rogchris/lukowski-project-memory/blob/main/THIRD_PARTY_NOTICES.md).
 
 ## Quick start
 
@@ -77,14 +77,14 @@ uvx --from git+https://github.com/rogchris/lukowski-project-memory lukowski-proj
 Leave out `--propose` to let a client save directly. Use `--read-only` instead for a
 reviewer that may only look up decisions. Clients that use the same project name share
 the same memory. It stays in `~/.local/share/lukowski-project-memory` after they exit.
-See [all options and limits](docs/clients.md#local-stdio).
+See [all options and limits](https://github.com/rogchris/lukowski-project-memory/blob/main/docs/clients.md#local-stdio).
 
 The first start downloads the dependencies. If your client times out, run the `uvx`
 command once in a terminal with `--help` at the end. `--stdio` is not part of
 the 0.1.0 package on PyPI, so these commands install from this repository.
 
 To run a shared HTTP service with your own token issuer, see the
-[operator guide](docs/operations.md#operator-managed-linux-service).
+[operator guide](https://github.com/rogchris/lukowski-project-memory/blob/main/docs/operations.md#operator-managed-linux-service).
 
 ## Try the HTTP handoff in Docker
 
@@ -113,7 +113,7 @@ Denied: anonymous access, other project, reviewer write.
 The example writes one synthetic decision to project `demo`. Repeating it uses
 the same request key. Stop with `docker compose down`. The named volume survives container replacement.
 Removing it destroys local memory. Back it up before upgrades.
-Use [two local model agents](docs/clients.md) to try a second example with inference.
+Use [two local model agents](https://github.com/rogchris/lukowski-project-memory/blob/main/docs/clients.md) to try a second example with inference.
 
 ## Connect a client over HTTP
 
@@ -159,14 +159,14 @@ flowchart LR
 
 The optional IMAP integration needs its own configuration. Automatic chat capture,
 semantic similarity and background edits are outside the local workflow.
-An [offline review example](docs/review.md) flags exact duplicates without modifying memory.
+An [offline review example](https://github.com/rogchris/lukowski-project-memory/blob/main/docs/review.md) flags exact duplicates without modifying memory.
 
 ## Guides
 
-- [Tested clients and token renewal](docs/clients.md) · [Configuration and recovery](docs/operations.md)
-- [Security policy](SECURITY.md) · [Runtime review](docs/security-review.md) · [Dependencies](docs/dependencies.md)
-- [Contributing](CONTRIBUTING.md) · [Roadmap](docs/roadmap.md) · [Release procedure](docs/releases.md)
-- [Product comparisons](docs/competitive-analysis.md) · [Preview notes](docs/release-notes.md)
+- [Tested clients and token renewal](https://github.com/rogchris/lukowski-project-memory/blob/main/docs/clients.md) · [Configuration and recovery](https://github.com/rogchris/lukowski-project-memory/blob/main/docs/operations.md)
+- [Security policy](https://github.com/rogchris/lukowski-project-memory/blob/main/SECURITY.md) · [Runtime review](https://github.com/rogchris/lukowski-project-memory/blob/main/docs/security-review.md) · [Dependencies](https://github.com/rogchris/lukowski-project-memory/blob/main/docs/dependencies.md)
+- [Contributing](https://github.com/rogchris/lukowski-project-memory/blob/main/CONTRIBUTING.md) · [Roadmap](https://github.com/rogchris/lukowski-project-memory/blob/main/docs/roadmap.md) · [Release procedure](https://github.com/rogchris/lukowski-project-memory/blob/main/docs/releases.md)
+- [Product comparisons](https://github.com/rogchris/lukowski-project-memory/blob/main/docs/competitive-analysis.md) · [Preview notes](https://github.com/rogchris/lukowski-project-memory/blob/main/docs/release-notes.md)
 
 ## Maintainer
 

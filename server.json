@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.rogchris/lukowski-project-memory",
   "title": "Lukowski Project Memory",
-  "description": "Self-hosted project memory for MCP agents with scoped access.",
+  "description": "Shared memory for coding agents. Agents propose decisions and a person approves them.",
   "version": "0.1.1",
   "repository": {
     "url": "https://github.com/rogchris/lukowski-project-memory",
@@ -28,6 +28,10 @@
           "description": "Project this client may use. Lowercase letters, digits, hyphens and underscores.",
           "isRequired": true,
           "placeholder": "my-app"
+        },
+        {
+          "type": "named",
+          "name": "--propose"
         }
       ]
     }

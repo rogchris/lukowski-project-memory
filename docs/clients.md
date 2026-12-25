@@ -5,6 +5,15 @@
 The client starts the server as a child process. See the [quick start](../README.md#quick-start)
 for Claude Code, Codex and Cursor. Other clients need the same command and arguments.
 
+Checked on Linux with the quick start commands:
+
+| Client | Version | Checked |
+| --- | --- | --- |
+| Codex | 0.180.0 | Starts the server, lists its tools and stores a proposal. |
+| Cursor CLI | 2026.12.23-045d656 | Starts the server and lists its tools. |
+
+These checks called the tools directly, without a model.
+
 | Option | Effect |
 | --- | --- |
 | `--stdio` | Serve one local client over stdin and stdout. |
